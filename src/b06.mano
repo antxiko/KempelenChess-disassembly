@@ -1,0 +1,9 @@
+B 0x8000 ===== BANCO 6: en 0x8000 a ratos. Mas escenas del mate y media portada =====
+D 0x8000 0x8935 imagen_7_sigue  El final de la imagen 7
+F 0x8000 32
+D 0x8935 0x9DE0 imagen_8  Imagen 8: mate a las blancas en el RPG
+F 0x8935 32
+D 0x9DE0 0xB3F6 imagen_9  Imagen 9: mate a las negras en el RPG
+F 0x9DE0 32
+D 0xB3F6 0xC000 imagen_0  Imagen 0: la mitad izquierda de la portada, 128x212 en SCREEN 5; sigue en el banco 7
+F 0xB3F6 32

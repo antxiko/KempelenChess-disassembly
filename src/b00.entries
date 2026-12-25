@@ -1,0 +1,26 @@
+0x4010  # INIT, la cabecera del cartucho (4002)
+0x4992  # b07:5D88, `jp 4992h` tras devolver el banco 0
+0x494a  # gancho H.TIMI: 4917 lo escribe en FDA0
+0x4b86  # 49BA lo escribe en C035: lo llama la interrupcion por C034
+0x4098  # 4051 copia estos 6 bytes a F080: poner un banco
+0x5893  # 588D copia estos 12 bytes a 8000 en RAM: la puerta al banco 7
+0x64cf  # 64C7 la empuja como direccion de vuelta del `jp (hl)` de 64CE
+0x40e6  # sin llamadas en este banco: gemela de b07:543E, que si se usa
+0x474d  # biblioteca de ordenes del VDP: nadie la llama
+0x4794  # idem
+0x47d4  # idem
+0x47d8  # idem
+0x4825  # idem
+0x48a7  # idem: otra manera de poner un sprite
+0x50f7  # idem: da la vuelta a la copia del tablero
+0x57c6  # idem: fundido a negro
+0x6980  # idem: mirar el color de la pieza, saltado
+0x69b8  # idem
+0x6a3a  # idem
+0x6bf2  # idem
+0x753e  # idem
+0x70e0  # efecto que nadie llama
+0x7069  # efecto que nadie llama
+0x7132  # idem
+0x7157  # idem
+0x647f  # resto que nadie alcanza

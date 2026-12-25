@@ -1,0 +1,159 @@
+B 0x8000 ===== BANCO 3: en 0x8000 a ratos. El resto del tablero RPG, el menu y el rotulo de la portada =====
+D 0x8000 0x8080 dib_0C000  256 puntos de 4 bits, 16 de ancho. RPG: caballo negro anda 1
+F 0x8000 8
+D 0x8080 0x8100 dib_0C080  256 puntos de 4 bits, 16 de ancho. RPG: caballo negro anda 2
+F 0x8080 8
+D 0x8100 0x8180 dib_0C100  256 puntos de 4 bits, 16 de ancho. RPG: caballo negro anda 3
+F 0x8100 8
+D 0x8180 0x8200 dib_0C180  256 puntos de 4 bits, 16 de ancho. RPG: caballo negro anda 4
+F 0x8180 8
+D 0x8200 0x8280 dib_0C200  256 puntos de 4 bits, 16 de ancho. RPG: caballo negro anda 5
+F 0x8200 8
+D 0x8280 0x8300 dib_0C280  256 puntos de 4 bits, 16 de ancho. RPG: caballo negro cae 1
+F 0x8280 8
+D 0x8300 0x8380 dib_0C300  256 puntos de 4 bits, 16 de ancho. RPG: caballo negro cae 2
+F 0x8300 8
+D 0x8380 0x8400 dib_0C380  256 puntos de 4 bits, 16 de ancho. RPG: caballo negro cae 3
+F 0x8380 8
+D 0x8400 0x8480 dib_0C400  256 puntos de 4 bits, 16 de ancho. RPG: rey negro anda 1
+F 0x8400 8
+D 0x8480 0x8500 dib_0C480  256 puntos de 4 bits, 16 de ancho. RPG: rey negro anda 2
+F 0x8480 8
+D 0x8500 0x8580 dib_0C500  256 puntos de 4 bits, 16 de ancho. RPG: rey negro anda 3
+F 0x8500 8
+D 0x8580 0x8600 dib_0C580  256 puntos de 4 bits, 16 de ancho. RPG: rey negro anda 4
+F 0x8580 8
+D 0x8600 0x8680 dib_0C600  256 puntos de 4 bits, 16 de ancho. RPG: rey negro anda 5
+F 0x8600 8
+D 0x8680 0x8700 dib_0C680  256 puntos de 4 bits, 16 de ancho. RPG: rey negro cae 1
+F 0x8680 8
+D 0x8700 0x8780 dib_0C700  256 puntos de 4 bits, 16 de ancho. RPG: rey negro cae 2
+F 0x8700 8
+D 0x8780 0x8800 dib_0C780  256 puntos de 4 bits, 16 de ancho. RPG: rey negro cae 3
+F 0x8780 8
+D 0x8800 0x8900 dib_0C800  Dibujos de 16x16 a los que ninguna rutina llega
+F 0x8800 8
+D 0x8900 0x8980 dib_0C900  256 puntos de 4 bits, 16 de ancho. RPG: peon negro anda 1; RPG: peon negro anda 3
+F 0x8900 8
+D 0x8980 0x8A00 dib_0C980  256 puntos de 4 bits, 16 de ancho. RPG: peon negro anda 2; RPG: peon negro anda 5
+F 0x8980 8
+D 0x8A00 0x8A80 dib_0CA00  256 puntos de 4 bits, 16 de ancho. RPG: peon negro anda 4
+F 0x8A00 8
+D 0x8A80 0x8B00 dib_0CA80  256 puntos de 4 bits, 16 de ancho. RPG: peon negro cae 1
+F 0x8A80 8
+D 0x8B00 0x8B80 dib_0CB00  256 puntos de 4 bits, 16 de ancho. RPG: peon negro cae 2
+F 0x8B00 8
+D 0x8B80 0x8C00 dib_0CB80  256 puntos de 4 bits, 16 de ancho. RPG: peon negro cae 3
+F 0x8B80 8
+D 0x8C00 0x8C80 dib_0CC00  256 puntos de 4 bits, 16 de ancho. RPG: alfil blanco anda 1; RPG: alfil blanco anda 2; RPG: alfil blanco anda 5
+F 0x8C00 8
+D 0x8C80 0x8D00 dib_0CC80  256 puntos de 4 bits, 16 de ancho. RPG: alfil blanco anda 3
+F 0x8C80 8
+D 0x8D00 0x8D80 dib_0CD00  256 puntos de 4 bits, 16 de ancho. RPG: alfil blanco anda 4
+F 0x8D00 8
+D 0x8D80 0x8E00 dib_0CD80  256 puntos de 4 bits, 16 de ancho. RPG: alfil blanco cae 1
+F 0x8D80 8
+D 0x8E00 0x8E80 dib_0CE00  256 puntos de 4 bits, 16 de ancho. RPG: alfil blanco cae 2
+F 0x8E00 8
+D 0x8E80 0x8F00 dib_0CE80  256 puntos de 4 bits, 16 de ancho. RPG: alfil blanco cae 3
+F 0x8E80 8
+D 0x8F00 0x8F80 dib_0CF00  Dibujos de 16x16 a los que ninguna rutina llega
+F 0x8F00 8
+D 0x8F80 0x9000 dib_0CF80  256 puntos de 4 bits, 16 de ancho. RPG: caballo blanco anda 1
+F 0x8F80 8
+D 0x9000 0x9080 dib_0D000  256 puntos de 4 bits, 16 de ancho. RPG: caballo blanco anda 2
+F 0x9000 8
+D 0x9080 0x9100 dib_0D080  256 puntos de 4 bits, 16 de ancho. RPG: caballo blanco anda 3
+F 0x9080 8
+D 0x9100 0x9180 dib_0D100  256 puntos de 4 bits, 16 de ancho. RPG: caballo blanco anda 4
+F 0x9100 8
+D 0x9180 0x9200 dib_0D180  256 puntos de 4 bits, 16 de ancho. RPG: caballo blanco anda 5
+F 0x9180 8
+D 0x9200 0x9280 dib_0D200  256 puntos de 4 bits, 16 de ancho. RPG: caballo blanco cae 1
+F 0x9200 8
+D 0x9280 0x9300 dib_0D280  256 puntos de 4 bits, 16 de ancho. RPG: caballo blanco cae 2
+F 0x9280 8
+D 0x9300 0x9380 dib_0D300  256 puntos de 4 bits, 16 de ancho. RPG: caballo blanco cae 3
+F 0x9300 8
+D 0x9380 0x9400 dib_0D380  256 puntos de 4 bits, 16 de ancho. RPG: peon blanco anda 1; RPG: peon blanco anda 3; RPG: peon blanco anda 4
+F 0x9380 8
+D 0x9400 0x9480 dib_0D400  256 puntos de 4 bits, 16 de ancho. RPG: peon blanco anda 2
+F 0x9400 8
+D 0x9480 0x9500 dib_0D480  256 puntos de 4 bits, 16 de ancho. RPG: peon blanco anda 5
+F 0x9480 8
+D 0x9500 0x9580 dib_0D500  256 puntos de 4 bits, 16 de ancho. RPG: peon blanco cae 1
+F 0x9500 8
+D 0x9580 0x9600 dib_0D580  256 puntos de 4 bits, 16 de ancho. RPG: peon blanco cae 2
+F 0x9580 8
+D 0x9600 0x9680 dib_0D600  256 puntos de 4 bits, 16 de ancho. RPG: peon blanco cae 3
+F 0x9600 8
+D 0x9680 0x9700 dib_0D680  256 puntos de 4 bits, 16 de ancho. RPG: torre blanco anda 1
+F 0x9680 8
+D 0x9700 0x9780 dib_0D700  256 puntos de 4 bits, 16 de ancho. RPG: torre blanco anda 2
+F 0x9700 8
+D 0x9780 0x9800 dib_0D780  256 puntos de 4 bits, 16 de ancho. RPG: torre blanco cae 1
+F 0x9780 8
+D 0x9800 0x9880 dib_0D800  256 puntos de 4 bits, 16 de ancho. RPG: torre blanco cae 2
+F 0x9800 8
+D 0x9880 0x9900 dib_0D880  256 puntos de 4 bits, 16 de ancho. RPG: torre blanco cae 3
+F 0x9880 8
+D 0x9900 0x9980 dib_0D900  256 puntos de 4 bits, 16 de ancho. RPG: rey blanco anda 1
+F 0x9900 8
+D 0x9980 0x9A00 dib_0D980  256 puntos de 4 bits, 16 de ancho. RPG: rey blanco anda 2
+F 0x9980 8
+D 0x9A00 0x9A80 dib_0DA00  256 puntos de 4 bits, 16 de ancho. RPG: rey blanco cae 1
+F 0x9A00 8
+D 0x9A80 0x9B00 dib_0DA80  256 puntos de 4 bits, 16 de ancho. RPG: rey blanco cae 2
+F 0x9A80 8
+D 0x9B00 0x9B80 dib_0DB00  256 puntos de 4 bits, 16 de ancho. RPG: rey blanco cae 3
+F 0x9B00 8
+D 0x9B80 0x9C00 dib_0DB80  256 puntos de 4 bits, 16 de ancho. RPG: dama blanco anda 1; RPG: dama blanco cae 1
+F 0x9B80 8
+D 0x9C00 0x9C80 dib_0DC00  256 puntos de 4 bits, 16 de ancho. RPG: dama blanco anda 2; RPG: dama blanco cae 2
+F 0x9C00 8
+D 0x9C80 0x9D00 dib_0DC80  256 puntos de 4 bits, 16 de ancho. RPG: dama blanco cae 3
+F 0x9C80 8
+D 0x9D00 0x9E00 dib_0DD00  Dibujos de 16x16 a los que ninguna rutina llega
+F 0x9D00 8
+D 0x9E00 0x9E40 dib_0DE00  128 puntos de 4 bits, 16 de ancho. RPG: esquina de abajo a la derecha
+F 0x9E00 8
+D 0x9E40 0x9E80 dib_0DE40  128 puntos de 4 bits, 16 de ancho. RPG: borde de abajo
+F 0x9E40 8
+D 0x9E80 0x9EC0 dib_0DE80  128 puntos de 4 bits, 16 de ancho. RPG: esquina de arriba
+F 0x9E80 8
+D 0x9EC0 0x9F00 dib_0DEC0  128 puntos de 4 bits, 16 de ancho. RPG: borde de arriba
+F 0x9EC0 8
+D 0x9F00 0x9F40 dib_0DF00  128 puntos de 4 bits, 16 de ancho. RPG: otra esquina de arriba
+F 0x9F00 8
+D 0x9F40 0x9F80 dib_0DF40  128 puntos de 4 bits, 16 de ancho. RPG: lado derecho, piedra 1
+F 0x9F40 8
+D 0x9F80 0x9FC0 dib_0DF80  128 puntos de 4 bits, 16 de ancho. RPG: lado derecho, piedra 2
+F 0x9F80 8
+D 0x9FC0 0xA000 dib_0DFC0  128 puntos de 4 bits, 16 de ancho. RPG: lado izquierdo, piedra 1
+F 0x9FC0 8
+D 0xA000 0xA040 dib_0E000  128 puntos de 4 bits, 16 de ancho. RPG: lado izquierdo, piedra 2
+F 0xA000 8
+D 0xA040 0xA080 dib_0E040  128 puntos de 4 bits, 16 de ancho. RPG: esquina de abajo a la izquierda
+F 0xA040 8
+D 0xA080 0xA0C0 dib_0E080  128 puntos de 4 bits, 16 de ancho. RPG: pies
+F 0xA080 8
+D 0xA0C0 0xA100 dib_0E0C0  128 puntos de 4 bits, 16 de ancho. RPG: pies, segundo paso
+F 0xA0C0 8
+D 0xA100 0xA140 dib_0E100  128 puntos de 4 bits, 16 de ancho. RPG: pies de peon, 1
+F 0xA100 8
+D 0xA140 0xA180 dib_0E140  128 puntos de 4 bits, 16 de ancho. RPG: pies de peon, 2
+F 0xA140 8
+D 0xA180 0xA280 dib_0E180  RPG: ocho trozos de pies de 16x4; las listas de 5CA6 en adelante los nombran, pero ninguna rutina llega a ellas
+F 0xA180 8
+D 0xA280 0xA400 menu_normal  La muestra del tablero NORMAL en el menu: 16x24 puntos de SCREEN 8, primero la mitad izquierda
+F 0xA280 8
+D 0xA400 0xA580 menu_battle  La muestra del tablero BATTLE en el menu: 16x24 puntos de SCREEN 8, primero la mitad izquierda
+F 0xA400 8
+D 0xA580 0xA700 menu_rpg  La muestra del tablero RPG en el menu: 16x24 puntos de SCREEN 8, primero la mitad izquierda
+F 0xA580 8
+D 0xA700 0xA800 menu_flecha_dib  La flecha del menu, 16x16 en SCREEN 8
+F 0xA700 8
+D 0xA800 0xB502 imagen_1  Imagen 1, el rotulo de la portada: 160x80, comprimida
+F 0xA800 8
+D 0xB502 0xC000 relleno_b03  Relleno: un EFh y 0FFh hasta el final
+F 0xB502 8

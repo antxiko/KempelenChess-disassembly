@@ -1,0 +1,10 @@
+B 0x8000 ===== BANCO 4: en 0x8000 a ratos. Los dibujos de la historia =====
+D 0x8000 0xA56B imagen_2  Imagen 2: la izquierda de la historia, 112x112 en SCREEN 8, comprimida (6AED): 0 fin, 1-7Fh repeticiones, 81h-FFh bytes sueltos
+F 0x8000 32
+D 0xA56B 0xA598 resto_imagen_2  El final de otra version de la imagen 2, detras de su cero: nadie lo lee
+F 0xA56B 32
+D 0xA598 0xBFF3 imagen_3  Imagen 3: la derecha de la historia, 112x112 en SCREEN 8, comprimida
+F 0xA598 32
+D 0xBFF3 0xC000 imagen_4  Los 13 primeros bytes de la imagen 4
+F 0xBFF3 32
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

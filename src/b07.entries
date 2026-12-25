@@ -1,0 +1,17 @@
+0x5400  # b00:498C, por la puerta de 587A
+0x5403  # tabla de saltos
+0x5406  # b00:4A3C, por la puerta de 587A
+0x7ab3  # 5E09 lo escribe en C035: lo llama la interrupcion por C034
+0x53e7  # 539D copia estos 6 bytes a F080
+0x535f  # arranque propio, gemelo del de b00:4010
+0x542f  # sin llamadas: gemela de b00:40D7
+0x5ca2  # gancho H.TIMI: 5C73 lo escribe en FDA0
+0x5d80  # 5D55 copia estos 11 bytes a 8000 en RAM: la puerta de vuelta al banco 0
+!ajeno 0x5d88 # salta al 4992 del banco 0, que ya esta puesto
+0x675d  # sin llamadas
+0x5aa5  # gemela de b00:474D: biblioteca del VDP sin llamadas
+0x5bb8  # gemela de b00:4860, pon_sprite: aqui nadie la llama
+0x5aec  # idem
+0x5b2c  # idem
+0x5b30  # idem
+0x5bff  # idem

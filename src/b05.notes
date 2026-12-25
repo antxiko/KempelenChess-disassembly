@@ -1,0 +1,10 @@
+B 0x8000 ===== BANCO 5: en 0x8000 a ratos. Las escenas del mate =====
+D 0x8000 0x901B imagen_4_sigue  Imagen 4: mate a las blancas en el NORMAL, 128x128 en SCREEN 5
+F 0x8000 32
+D 0x901B 0xA1F0 imagen_5  Imagen 5: mate a las negras en el NORMAL
+F 0x901B 32
+D 0xA1F0 0xB1B2 imagen_6  Imagen 6: mate a las blancas en el BATTLE
+F 0xA1F0 32
+D 0xB1B2 0xC000 imagen_7  Imagen 7: mate a las negras en el BATTLE; sigue en el banco 6
+F 0xB1B2 32
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---

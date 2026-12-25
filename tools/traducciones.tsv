@@ -1,0 +1,59 @@
+# modulo	direccion	original	español	inglés   (la dirección es la de los dos bytes de posición; el texto empieza detrás)
+b00	4A0D	DEMONSTRATION	DEMOSTRACIÓN	DEMONSTRATION
+b00	4E89	logic by attila kovacs	lógica de attila kovacs	logic by attila kovacs
+b00	4EA2	made by sch and kadocsa	hecho por sch y kadocsa	made by sch and kadocsa
+b00	4EBC	     	(espacios: borra «false»)	(spaces: wipes "false")
+b00	4EC4	false	falsa (se ha deshecho alguna jugada)	false (some move has been taken back)
+b00	519A	DRAW	TABLAS	DRAW
+b00	5739	o-o  .	o-o (enroque corto; nadie lo escribe)	o-o (king-side castling; never printed)
+b00	5741	o-o-o.	o-o-o (enroque largo; nadie lo escribe)	o-o-o (queen-side castling; never printed)
+b00	59BE	LEVEL MAXIMUM	NIVEL MÁXIMO	LEVEL MAXIMUM
+b00	59CE	             	(espacios: borra el nivel)	(spaces: wipes the level)
+b00	6F33	Level 1	Nivel 1 (la cifra cambia)	Level 1 (the digit changes)
+b00	6F3D	001	001 (número de jugada)	001 (move number)
+b00	6F51	white   0-00-00	blancas   0-00-00 (horas, minutos y segundos)	white   0-00-00 (hours, minutes and seconds)
+b00	6F63	black   0-00-00	negras   0-00-00	black   0-00-00
+b07	5E7A	ORIGINAL GAME	JUEGO ORIGINAL	ORIGINAL GAME
+b07	5E8A	 @ 1987 ANDROMEDA SOFTWARE LTD.	© 1987 ANDROMEDA SOFTWARE LTD.	© 1987 ANDROMEDA SOFTWARE LTD.
+b07	5EAC	REPROGRAMMED BY	REPROGRAMADO POR	REPROGRAMMED BY
+b07	5EBE	   1988 PONY CANYON INC.	1988 PONY CANYON INC.	1988 PONY CANYON INC.
+b07	5FBD	  QUEEN'S TALK   	CHARLA DE LA DAMA	QUEEN'S TALK
+b07	5FD1	    JUPITER      	JÚPITER	JUPITER
+b07	5FE5	       WS        	WS	WS
+b07	5FF9	  SECOND DREAM   	SEGUNDO SUEÑO	SECOND DREAM
+b07	600D	ONE NIGHT Mt.HAGE	UNA NOCHE EN EL Mt.HAGE	ONE NIGHT Mt.HAGE
+b07	6021	  SILENCE OVER   	SE ACABÓ EL SILENCIO	SILENCE OVER
+b07	6035	   COMING SOON   	PRÓXIMAMENTE	COMING SOON
+b07	6049	   WILIAM TELL   	WILIAM TELL (Guillermo Tell)	WILIAM TELL
+b07	605D	     BUG OFF     	LÁRGATE	BUG OFF
+b07	6071	   RU-N-TA-TTA   	RU-N-TA-TTA (sonidos)	RU-N-TA-TTA (just sounds)
+b07	6234	NORMAL CHARACTER	PIEZAS NORMALES	NORMAL CHARACTER
+b07	6247	BATTLE CHARACTER	PIEZAS DE BATALLA	BATTLE CHARACTER
+b07	625A	RPG    CHARACTER	PIEZAS DE ROL	RPG CHARACTER
+b07	62D1	LEVEL        	NIVEL	LEVEL
+b07	62E1	LEVEL MAXIMUM	NIVEL MÁXIMO	LEVEL MAXIMUM
+b07	62F1	             	(espacios: borra el nivel)	(spaces: wipes the level)
+b07	631F	VS   Computer  	CONTRA el ordenador	VS Computer
+b07	6331	VS Other Player	CONTRA otro jugador	VS Other Player
+b07	64DA	POWN  	PEÓN (escrito POWN)	PAWN (spelt POWN)
+b07	64E3	KNIGHT	CABALLO	KNIGHT
+b07	64EC	BISHOP	ALFIL	BISHOP
+b07	64F5	ROOK  	TORRE	ROOK
+b07	64FE	QUEEN 	DAMA	QUEEN
+b07	6507	KING  	REY	KING
+b07	677D	 One of the great surprises on	Una de las grandes sorpresas del	One of the great surprises on
+b07	679E	the  5th  World  Microcomputer	5.º Campeonato del Mundo de Ajedrez	the 5th World Microcomputer
+b07	67BF	Chess  Championship  in	por Microordenador, en	Chess Championship in
+b07	67D9	Amsterdam,  Septemver  1985,	Ámsterdam, en septiembre de 1985,	Amsterdam, September 1985,
+b07	67F8	was the introduction of a new	fue la presentación de un programa nuevo	was the introduction of a new
+b07	6818	C64 program, called Kempelen,	para el C64, llamado Kempelen,	C64 program, called Kempelen,
+b07	6838	created by Attila Kovacs.	creado por Attila Kovacs.	created by Attila Kovacs.
+b07	6854	 The program was named after	El programa lleva el nombre	The program was named after
+b07	6873	the  famous   18th  Century	del famoso noble húngaro del	the famous 18th Century
+b07	6891	Hungarian Baron of Kempelen,	siglo XVIII, el barón Kempelen,	Hungarian Baron of Kempelen,
+b07	68B0	councellor  in  the court of	consejero en la corte de	councillor in the court of
+b07	68CF	Queen  Maria  Theresa,   and	la reina María Teresa y	Queen Maria Theresa, and
+b07	68EE	creator  of  the first chess	creador de la primera máquina	creator of the first chess
+b07	690D	playing machine in  history.	de jugar al ajedrez de la historia.	playing machine in history.
+b07	692C	 This  cartridge program  is	El programa de este cartucho está	This cartridge program is
+b07	694B	programed   for  MSX2  user.	hecho para los usuarios de MSX2.	programmed for MSX2 users.

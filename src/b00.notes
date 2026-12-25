@@ -1,0 +1,3649 @@
+B 0x4000 ===== BANCO 0: siempre en 0x4000 durante la partida. Arranque, pantalla, menu, reglas del ajedrez, los tres tableros y los efectos =====
+D 0x4000 0x4010 cabecera  Cartucho: "AB" e INIT en 0x4010; lo demas, a cero
+F 0x4000 2,w7
+L 0x4010 init  Lo primero que corre: limpia la RAM, busca sus ranuras y prepara la pantalla
+C 0x4010 sin interrupciones
+C 0x4011 0C9h es `ret`...
+C 0x4013 ...en H.TIMI: nadie colgado del reloj todavia
+C 0x4016 pila bajo las variables de la BIOS
+C 0x4019 todas las variables: C000-F37F
+C 0x401C 13.184 bytes
+L 0x401F init_limpia  Pone la RAM a cero
+C 0x401F byte a cero
+C 0x4022 uno menos
+C 0x4023 BC es cero?
+C 0x4027 el registro R del Z80: distinto en cada encendido
+C 0x4029 la semilla del azar
+C 0x402C y ademas ese numero de vueltas
+L 0x402D init_azar  Avanza el azar para no arrancar siempre igual
+C 0x402D un numero mas
+C 0x4032 ranuras y banco 1
+C 0x4035 sigue con pantalla y sonido
+L 0x4038 busca_ranuras  Averigua en que ranura estan el cartucho y la RAM, y pone el cartucho en 0x8000
+C 0x4038 la ranura de la pagina 1, la del cartucho
+C 0x403B se guarda
+C 0x403E en 0x8000
+C 0x4040 ENASLT: tambien ahi el cartucho
+C 0x4043 banco 1, el de la maquina de pensar
+C 0x4045 registro del mapper para 0x8000
+C 0x4048 la ranura de la pagina 3, la RAM
+C 0x404B se guarda: 0x8000 tambien se usa como RAM
+C 0x404E la rutina que cambia de banco...
+C 0x4051 ...va a F080
+C 0x4054 son 6 bytes
+C 0x4057 copiada
+L 0x405A ranura_rom  A = ranura de la pagina 1, lista para ENASLT
+C 0x405A registro de ranuras primarias
+C 0x405D la pagina 1 son los bits 2 y 3
+C 0x405F solo dos bits
+C 0x4062 EXPTBL: que ranuras son expandidas
+C 0x4065 la que toca
+C 0x4067 acarreo
+L 0x406A ranura_rom_exp  Junta la marca de ranura expandida
+C 0x406B junta el bit 7
+C 0x406C no expandida: basta la primaria
+C 0x4072 SLTTBL: cuatro bytes mas alla, las secundarias
+C 0x4073 la secundaria de la pagina 1
+C 0x4075 junta las dos
+L 0x4077 ranura_ram  A = ranura de la pagina 3, la de la RAM
+C 0x407A la pagina 3 son los bits 6 y 7
+C 0x407C solo dos bits
+C 0x407F EXPTBL
+L 0x4087 ranura_ram_exp  Junta la marca de ranura expandida
+C 0x4089 no expandida
+C 0x408F SLTTBL
+C 0x4090 cuatro giros: bits 6 y 7 a los bits 2 y 3
+C 0x4094 la secundaria de la pagina 3
+C 0x4096 junta las dos
+L 0x4098 pon_banco_rom  Original de la rutina que corre en F080: pone el banco A en 0x8000
+C 0x4099 registro del mapper ASCII de 16 KB
+L 0x409E sigue_init  Pantalla, sonido y a la presentacion
+C 0x409E INITIO: el PSG, como recien encendido
+C 0x40A1 puertos y registros del VDP
+C 0x40A4 0BFh: ningun canal suena
+C 0x40A6 registro 7, el mezclador
+C 0x40AB pantalla apagada y llena de fondo
+C 0x40AE y al banco 7
+L 0x40B1 apunta_rom  Direccion de 18 bits A:HL de la ROM: pone su banco y deja HL en 0x8000-0xBFFF
+C 0x40B1 los dos bits altos de H...
+C 0x40B3 ...pasan a A: el numero de banco
+C 0x40B7 H vuelve a su sitio
+C 0x40BB el banco pedido
+C 0x40C1 pone el banco
+C 0x40C9 el cartucho en 0x8000
+C 0x40D0 quita los dos bits altos...
+C 0x40D3 ...y los cambia por los de la ventana 0x8000
+L 0x40D7 vuelve_banco1  Deja el banco 1 (la maquina de pensar) en 0x8000
+C 0x40DA en 0x8000
+C 0x40DF banco 1
+L 0x4103 azar  A = numero al azar; semilla = semilla x 3D09h - 1
+C 0x4109 15.625
+C 0x410C HL x DE
+C 0x410F menos uno
+C 0x4113 el byte bajo es el resultado
+L 0x4118 multiplica  HL = HL x DE, 16 bits
+C 0x4118 el multiplicando en BC
+C 0x411A el total
+C 0x411D primero el byte alto del multiplicador
+C 0x411F si no es cero, sus ocho bits
+C 0x4122 y luego el bajo
+L 0x4123 multiplica_byte  Ocho pasos iguales, desenrollados: dobla y suma si el bit esta a uno
+C 0x4124 bit alto fuera
+C 0x4127 suma
+L 0x414C enciende_pantalla  Pantalla y sprites a la vista
+C 0x414E copia de R#1
+C 0x4151 bit 6: imagen encendida
+C 0x4159 copia de R#8
+C 0x415C bit 1 a cero: sprites encendidos
+L 0x4167 apaga_pantalla  Sprites y pantalla fuera
+C 0x416C bit 1: sin sprites
+C 0x4177 bit 6 a cero: pantalla apagada
+L 0x4182 borra_pantalla  Llena la pantalla de color 0 y quita los sprites
+C 0x4185 copia de R#0
+C 0x4188 bit 3: SCREEN 8
+C 0x418A 212 lineas de 128 bytes
+C 0x418F en SCREEN 8, de 256 bytes
+L 0x4192 borra_pantalla_ya  Llena BC bytes de VRAM desde 0
+L 0x419C prepara_vdp  Fabrica en F090 las rutinas de E/S del VDP con los puertos que dice la BIOS y entra en SCREEN 5
+C 0x419C `ret`, para rematar cada una
+C 0x419E E = puerto de lectura, D = puerto de escritura
+C 0x41A2 0D3h: `out (n),a`
+C 0x41A5 F090: escribir en la VRAM
+C 0x41AB puerto siguiente
+C 0x41AD F096: escribir en los registros
+C 0x41B5 F099: escribir en la paleta
+C 0x41BB 0DBh: `in a,(n)`
+C 0x41BE F093: leer de la VRAM
+C 0x41C6 F09C: leer el estado
+C 0x41CE CHGMOD: SCREEN 5
+C 0x41D1 pagina 0...
+C 0x41D2 se ve
+C 0x41D5 y se pinta
+C 0x41D8 SETPAG de la SUB-ROM
+C 0x41DF color 0...
+C 0x41E2 ...negro
+C 0x41E3 SETPLT
+C 0x41EA borde de color 0
+C 0x41F4 bit 5: el color 0 tambien se pinta
+C 0x4204 bit 7: 212 lineas
+C 0x420A R#18: centra la imagen
+C 0x4214 bit 0 a cero: sprites sin ampliar
+C 0x421F bit 1: sprites de 16x16
+C 0x4227 los atributos de los sprites, en 7600
+C 0x4230 y sus colores, en 7400
+C 0x4237 los dibujos de los sprites, en 7800
+C 0x423F borra los 64 KB de la pagina
+L 0x424B paleta_negra  Los 16 colores, a negro
+C 0x4246 no se usa: HL apuntaba a la rutina siguiente
+C 0x4249 desde el color 0
+C 0x424C nada de verde
+C 0x424E SETPLT, elige el color 0...
+L 0x4256 paleta_negra_color  ...y los demas van seguidos por el puerto de la paleta
+C 0x4256 rojo y azul
+C 0x425A verde
+C 0x4260 quince colores
+B 0x4265 Las letras: 8x8 puntos a un bit; en SCREEN 5 salen a mitad de ancho
+L 0x4265 escribe  Escribe en la VRAM el texto HL: dos bytes de posicion y las letras hasta un cero
+C 0x4265 direccion de la VRAM
+L 0x426A escribe_letra  Letra a letra
+C 0x426B el cero acaba
+L 0x4273 letra  Pinta la letra A en la direccion HL de la VRAM y deja HL en la siguiente
+C 0x4277 el primer dibujo es el del espacio
+L 0x4279 letra_dibujo  Busca su dibujo, 8 bytes
+C 0x427D por ocho
+C 0x4280 los dibujos de las letras
+C 0x4288 el color
+C 0x428B los dos puntos de cada byte, del mismo color
+C 0x4296 bit 7: letra en negativo
+L 0x429C letra_negativo  Apunta si va en negativo
+C 0x42A2 bit 6: letra de doble alto
+L 0x42A8 letra_doble  Apunta si va a doble alto
+C 0x42AC ocho filas
+L 0x42AE letra_fila  Una fila del dibujo
+C 0x42B2 la fila del dibujo
+C 0x42B3 dos puntos
+C 0x42B9 dos mas
+C 0x42CB en SCREEN 8 van ocho bytes por letra
+L 0x42EA letra_repite  Con doble alto, la fila sale dos veces
+C 0x42F1 en SCREEN 8 la linea de abajo esta a 256 bytes
+C 0x42F9 y en SCREEN 5, a 128
+L 0x4301 letra_repite_ya  La misma fila otra vez
+L 0x433E letra_baja  Fila siguiente
+L 0x434F letra_sigue  Ocho filas y a la letra de al lado
+C 0x4359 cuatro bytes mas a la derecha en SCREEN 5
+C 0x435D ocho en SCREEN 8
+L 0x4366 punto_letra  A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x4373 saca dos bits de C
+C 0x437A ningun punto encendido
+L 0x437E punto_uno  Solo el de la derecha, o el de la izquierda
+C 0x4384 el punto izquierdo
+L 0x4387 punto_dos  Los dos encendidos, o solo el derecho
+C 0x438B los dos
+C 0x438C el punto derecho
+L 0x438F punto_sc8  En SCREEN 8 cada punto es un byte
+C 0x438F un bit
+C 0x4391 apagado
+C 0x4394 0FFh: blanco
+L 0x4396 punto_negativo  Lo mismo con tinta y fondo cambiados
+C 0x43A6 ninguno: todo tinta
+L 0x43AA punto_neg_uno  Tinta solo a la izquierda
+L 0x43B3 punto_neg_dos  Tinta solo a la derecha
+L 0x43BD punto_neg_sc8  El negativo en SCREEN 8
+B 0x43C4 Los mandos: espacio, disparos, palancas y cursores en un solo byte
+L 0x43C4 hay_boton  Z si se pulsa espacio o el disparo de cualquiera de los dos mandos
+C 0x43C7 bit 4: disparo
+C 0x43D3 bit 0 de la fila 8: espacio
+L 0x43D6 lee_mando  Deja en C00C el mando del jugador: bits 0-3 las direcciones, 4 elegir, 5 deshacer (a cero, pulsado)
+C 0x43D9 primero el mando 1
+C 0x43E1 luego el 2
+C 0x43E9 y si ninguno se mueve, el teclado
+L 0x43EC lee_mando_filtra  Con el tablero normal el mando se repite; con los otros dos, un paso por pulsacion
+C 0x43EC a cero, pulsado
+C 0x43F3 tablero normal?
+C 0x43F9 el de la vez anterior
+C 0x43FC disparo recien apretado?
+C 0x4401 no: como si no lo estuviera
+L 0x4403 lee_mando_nuevo  Apunta la pulsacion
+L 0x4407 lee_mando_fin  Deja el resultado
+C 0x4411 igual que la vez anterior?
+C 0x4412 es distinto: vale
+C 0x4414 3Fh: nada pulsado
+L 0x4418 lee_teclado  Los cursores, espacio y DEL, con el mismo reparto de bits que el mando
+C 0x441D bit 5: arriba
+C 0x4421 direccion 0
+L 0x4423 teclado_abajo  Cursor abajo
+C 0x4423 bit 6: abajo
+L 0x4429 teclado_izquierda  Cursor a la izquierda
+C 0x4429 bit 4: izquierda
+L 0x442F teclado_derecha  Cursor a la derecha
+C 0x442F bit 7: derecha
+L 0x4435 teclado_espacio  El espacio hace de disparo
+C 0x4435 bit 0: espacio
+L 0x443B teclado_del  DEL hace de segundo disparo
+C 0x443B bit 3: DEL
+C 0x443F deshacer
+L 0x4441 teclado_fin  Lo devuelve en A
+L 0x4443 mando_movido  Acarreo si el mando A tiene algo pulsado
+C 0x4443 a uno, pulsado
+C 0x4444 seis bits: cuatro direcciones y dos disparos
+D 0x444D 0x474D letras_b00  Los dibujos de las letras, del espacio en adelante: 96 de 8 bytes a un bit por punto
+F 0x444D 8
+B 0x40E6 Sin llamadas en este banco: el banco 7 tiene una igual (543E) que es la que se usa
+L 0x40E6 lee_seguido_b00  Lee un byte de la ROM y salta al banco siguiente al llegar a 0xC000
+C 0x40E6 el byte
+C 0x40EA no se ha cambiado de pagina
+C 0x40ED fin de la ventana?
+C 0x40F4 el banco siguiente
+C 0x40FF sigue al principio de la ventana
+B 0x474D Sin llamadas: una biblioteca de ordenes del VDP (rellenar, copiar) y otra manera de poner sprites
+L 0x474D sin_uso_rellena  Orden 0C0h (HMMV): rellena un rectangulo. Nadie la llama
+C 0x474F R#17...
+C 0x4751 ...apunta a R#36, el destino
+C 0x4757 el puerto de escritura
+C 0x475A mas tres: el de registros indirectos
+C 0x475E X
+C 0x4762 Y
+C 0x4767 ancho
+C 0x4768 hacia la derecha
+C 0x476F hacia la izquierda
+C 0x4773 alto
+C 0x4787 el color
+C 0x478B el sentido
+C 0x478D 0C0h: HMMV
+L 0x4794 sin_uso_copia_y  Orden 0E0h (YMMV): mueve filas. Nadie la llama
+C 0x4798 desde R#34
+C 0x47D0 YMMV
+L 0x47D0 sin_uso_lanza  Manda la orden y espera
+L 0x47D4 sin_uso_copia  Orden 0D0h (HMMM) con el origen en BC. Nadie la llama
+L 0x47D8 sin_uso_copia_2  La misma, entrando por otro sitio
+L 0x47DB sin_uso_copia_ya  Orden 0D0h: copia un rectangulo de VRAM a VRAM
+C 0x47DD desde R#32: origen, destino y tamano
+C 0x4821 HMMM
+L 0x4825 vdp_espera  Espera a que el VDP acabe la orden
+L 0x4826 vdp_espera_mas  Mira el bit CE del registro de estado 2
+C 0x4826 R#15...
+C 0x4828 ...registro de estado 2
+C 0x4830 bit 0: orden en marcha
+C 0x4837 deja el registro de estado 0
+L 0x4842 escribe_registro  R#C = B, y la copia en RAM que lleva la BIOS
+C 0x4842 el valor
+C 0x4846 el numero, con el bit 7
+C 0x4853 del 8 en adelante, en FFE7
+B 0x4860 Sprites: cada uno, 4 bytes en 7600 y 16 de color en 7400
+L 0x4860 pon_sprite  Sprite A en Y = D, X = E, con el dibujo B y el color C
+C 0x4862 32 sprites
+C 0x4865 cuatro bytes cada uno
+C 0x4867 la tabla de atributos
+L 0x486F pon_sprite_ya  Escribe Y, X y dibujo; el color, solo si ha cambiado
+C 0x4872 Y
+C 0x4876 X
+C 0x487A dibujo
+C 0x4880 el color que ya tenia
+C 0x4889 igual?
+C 0x488A no hace falta
+C 0x4894 16 bytes de color
+C 0x4895 la tabla de colores
+C 0x489A uno por linea
+L 0x48A3 pon_sprite_fin  Ya tenia ese color
+L 0x48A7 sin_uso_sprite_colores  Como 4860, pero con los 16 colores leidos de HL. Nadie la llama
+L 0x48D8 sin_uso_sprite_linea  Color de cada linea, junto con C
+L 0x48E3 quita_sprites  Aparta los 32 sprites y olvida sus colores
+L 0x48EB quita_sprites_uno  Y = 0D9h: fuera de las 212 lineas
+C 0x48EB fuera de la pantalla
+C 0x48F1 X, dibujo y relleno
+C 0x48FC la lista de colores puestos
+C 0x48FF 0FFh: ninguno
+L 0x4903 quita_sprites_color  Los 32 colores, olvidados
+B 0x4908 El reloj del juego: el gancho H.TIMI
+L 0x4908 pon_gancho  Guarda el gancho de la BIOS y pone el del juego (494A)
+C 0x490C la copia
+C 0x4914 `jp`...
+C 0x4916 ...a 494A
+C 0x491F `ret`: de momento no hace nada mas
+C 0x4924 nada pulsado
+L 0x492E quita_gancho  Devuelve el gancho de la BIOS
+L 0x493C espera_cuadro  Espera a la interrupcion siguiente
+C 0x4940 el cuadro que viene
+L 0x4942 espera_cuadro_mas  Hasta que el contador llegue
+L 0x494A interrupcion  60 veces por segundo (50 en un MSX europeo): lee los mandos y el teclado y corre lo que haya en C034
+C 0x494B SCNCNT = 2: la BIOS no lee el teclado este cuadro
+C 0x4950 un cuadro mas
+C 0x4954 el mando 1
+C 0x4956 registro 15
+C 0x495B registro 14
+C 0x4963 el mando 2
+C 0x4972 fila 7: RETURN, SELECT, STOP, ESC, F5...
+C 0x497A fila 8: cursores, DEL, HOME, espacio
+C 0x4982 el reloj y los sonidos (4B86)
+C 0x4986 y lo que tuviera la BIOS
+L 0x4989 a_la_presentacion  Al banco 7, a la presentacion
+C 0x498C 5400: el arranque del banco 7
+B 0x4992 La partida: aqui vuelve el banco 7 con el nivel, el contrario y el tablero elegidos
+L 0x4992 empieza_partida  Prepara la partida y la dibuja
+C 0x4999 pantalla a negro
+C 0x499C las variables del ajedrez
+C 0x499F los tiempos del nivel
+C 0x49A5 los sprites
+C 0x49A8 el marco del tablero
+C 0x49AB la posicion inicial
+C 0x49AE sin efectos sonando
+C 0x49B5 `jp`...
+C 0x49BA ...al reloj del juego
+C 0x49C5 tinta del tablero normal
+C 0x49CD la del BATTLE
+C 0x49D2 y la del RPG
+L 0x49D4 pon_tinta  Color de los letreros y del cursor
+C 0x49DB DEMONSTRATION
+C 0x49E1 en la demostracion...
+C 0x49E2 ...sale su letrero
+C 0x49E8 el cursor, abajo a la derecha del tablero normal
+C 0x49EE en los otros dos, en e1: columna y fila en ASCII
+L 0x49F1 aparece_tablero  Enciende la pantalla y sube la paleta poco a poco
+C 0x49FF la paleta de este tablero: 32 bytes
+C 0x4A0A al bucle de la partida
+D 0x4A0D 0x4A1D texto_demo  «DEMONSTRATION»
+L 0x4A1D demostracion  El ordenador juega contra si mismo un minuto y vuelve a la presentacion
+C 0x4A1D 3.600 cuadros: un minuto
+L 0x4A23 demostracion_jugada  Una jugada de cada bando, hasta que acaba el tiempo o se pulsa algo
+C 0x4A26 ha acabado la partida?
+C 0x4A2A juega un bando y luego el otro
+C 0x4A2D el byte alto de la cuenta
+C 0x4A30 negativo: se ha acabado el minuto
+C 0x4A37 un boton?
+C 0x4A3A no: otra jugada
+C 0x4A3C 5406: directo al menu
+L 0x4A3F demostracion_fin  Se va al banco 7
+B 0x4A42 Los niveles: cada uno es un reloj, no una profundidad
+L 0x4A42 pon_nivel  Carga los dos tiempos del nivel C3FD y su letrero
+C 0x4A42 50 cuadros por unidad de tiempo
+C 0x4A4A una palabra por nivel
+L 0x4A53 pon_nivel_salta  Salta a la rutina del nivel
+D 0x4A58 0x4A6C tabla_niveles  Una rutina por nivel, de Level 1 a LEVEL MAXIMUM
+F 0x4A58 w5
+L 0x4A6C nivel_1  Level 1: no empieza otra pasada tras 1 unidad de 3 cuadros; corta a las 4
+C 0x4A6E en el nivel 1 la unidad son 3 cuadros
+C 0x4A71 '1'
+C 0x4A73 tiempo para no empezar otra pasada
+C 0x4A76 tiempo para cortar en seco
+L 0x4A7B nivel_2  Level 2: 16 y 22 unidades
+C 0x4A7B '2'
+C 0x4A7D 16
+C 0x4A80 22
+L 0x4A85 nivel_3  Level 3: 24 y 36
+C 0x4A85 '3'
+C 0x4A87 24
+C 0x4A8A 36
+L 0x4A8F nivel_4  Level 4: 52 y 74
+C 0x4A8F '4'
+C 0x4A91 52
+C 0x4A94 74
+L 0x4A99 nivel_5  Level 5: 110 y 140
+C 0x4A99 '5'
+C 0x4A9B 110
+C 0x4A9E 140
+L 0x4AA3 nivel_6  Level 6: 150 y 194
+C 0x4AA3 '6'
+C 0x4AA5 150
+C 0x4AA8 194
+L 0x4AAD nivel_7  Level 7: 800 y 1300
+C 0x4AAD '7'
+C 0x4AAF 800
+C 0x4AB2 1300
+L 0x4AB7 nivel_8  Level 8: 2500 y 3700. El menu no deja llegar aqui
+C 0x4AB7 '8'
+C 0x4AB9 2500
+C 0x4ABC 3700
+L 0x4AC1 nivel_9  Level 9: 6800 y 8600. El menu no deja llegar aqui
+C 0x4AC1 '9'
+C 0x4AC3 6800
+C 0x4AC6 8600
+L 0x4ACB nivel_maximo  LEVEL MAXIMUM: 65500 y 65530. El menu no deja llegar aqui
+C 0x4ACB 'X'
+C 0x4ACD 65500
+C 0x4AD0 65530
+L 0x4AD3 pon_nivel_guarda  Guarda los dos tiempos y la cifra del letrero
+L 0x4ADE partida_nueva  Posicion inicial, relojes parados y jugada 1
+C 0x4ADF relojes parados
+C 0x4AE5 mueven blancas
+C 0x4AE8 blancas abajo
+C 0x4AF4 la posicion inicial
+C 0x4AFA a la copia que se dibuja
+C 0x4AFF jugada 1
+C 0x4B02 el ordenador lleva negras
+C 0x4B07 "001" en el letrero
+C 0x4B15 el registro, vacio
+L 0x4B1F marca_casillas  Pone el bit 6 en las casillas de un color, como en un damero
+C 0x4B24 ocho filas
+L 0x4B26 marca_fila  Ocho casillas
+L 0x4B28 marca_casilla  Una si y otra no
+C 0x4B2F cambia de color
+C 0x4B37 y cada fila empieza al reves
+L 0x4B3C pon_inicial  La posicion inicial en el tablero de 10 x 12
+C 0x4B3C 120 casillas
+L 0x4B41 pon_inicial_borde  Todo borde (0FFh)
+C 0x4B48 ocho columnas
+L 0x4B4C pon_inicial_columna  Piezas, peones y cuatro casillas vacias por columna
+C 0x4B4C la pieza de esa columna (C4AD: T C A D R A C T)
+C 0x4B4F en la primera fila, blanca
+C 0x4B52 con el bit 7, negra
+C 0x4B54 en la octava
+C 0x4B57 peon blanco
+C 0x4B5B peon negro
+C 0x4B5F cuatro casillas vacias
+C 0x4B77 el rey blanco en e1 (25)
+C 0x4B7B el negro en e8 (95)
+C 0x4B82 sin libro de aperturas
+B 0x4B86 Lo que corre en cada interrupcion durante la partida: relojes, tiempo de pensar y sonidos
+L 0x4B86 reloj  Descuenta los relojes, ensena la jugada que va mejor y toca los efectos
+C 0x4B8A con los relojes parados, solo el sonido
+C 0x4B90 la unidad de pensar
+C 0x4B97 60 cuadros: un segundo del reloj de la partida
+L 0x4B9B reloj_sonido  Efectos, y la cuenta atras de la demostracion
+C 0x4B9E los efectos
+C 0x4BA9 un cuadro menos de demostracion
+L 0x4BAE recarga_unidad  Vuelve a contar 50 cuadros (3 en el nivel 1)
+L 0x4BB5 suma_segundo  Un segundo mas en el reloj de quien mueve
+C 0x4BB7 60 cuadros
+C 0x4BBE partida acabada
+C 0x4BBF los topes de cada cifra
+C 0x4BC2 las unidades del reloj blanco
+C 0x4BC8 mueven blancas
+C 0x4BCB el negro
+L 0x4BCF suma_cifra  Suma de derecha a izquierda, con acarreo
+C 0x4BD0 '-': la salta
+C 0x4BD4 ' ': se acabo
+C 0x4BDA llega al tope?
+C 0x4BDD vuelve a '0' y sigue
+L 0x4BE5 mira_tiempo  Mientras piensa el ordenador: ensena la jugada mejor y vigila el tiempo
+C 0x4BEB mueve el ordenador?
+C 0x4BF0 contra otro jugador no hay nada que vigilar
+C 0x4BF8 ha cambiado?
+L 0x4C05 mira_tiempo_nueva  Hay jugada nueva: al letrero
+C 0x4C0B la pasa a letras
+L 0x4C14 mira_tiempo_cuenta  Cada unidad, un paso mas
+C 0x4C17 ha pasado una unidad?
+C 0x4C1D una mas
+C 0x4C21 el primer tiempo
+C 0x4C2A 1: no empieces otra pasada
+L 0x4C2F mira_tiempo_corte  El segundo tiempo corta la busqueda
+C 0x4C32 el segundo tiempo
+C 0x4C3D '0': sin limite; ningun nivel lo pone
+C 0x4C40 2: deja de pensar ya
+B 0x4C46 Las teclas de la partida: SELECT menu, HOME consejo, DEL deshacer, STOP a la presentacion
+L 0x4C46 teclas_partida  Mira las teclas de fuera del tablero
+C 0x4C4A en la demostracion, ninguna
+C 0x4C52 bit 6: SELECT
+C 0x4C56 el menu
+L 0x4C5B teclas_registro  Con el registro de jugadas a la vista solo valen SELECT y F5
+C 0x4C65 bit 1: HOME
+C 0x4C69 el consejo
+L 0x4C6E teclas_deshacer  DEL o el segundo disparo
+C 0x4C75 deshace dos jugadas
+L 0x4C7A teclas_stop  STOP abandona la partida
+C 0x4C7D bit 4: STOP
+C 0x4C83 partida acabada
+C 0x4C86 la presentacion
+L 0x4C8C teclas_fin  Sin nada mas que mirar
+L 0x4C91 teclas_imprimir  F5 imprime el registro
+C 0x4C94 bit 1: F5
+C 0x4C96 a la impresora
+L 0x4C9B consejo  Ensena la respuesta que el ordenador esperaba del jugador
+C 0x4C9C solo en la ultima jugada del registro
+C 0x4CA6 la segunda jugada de la linea que penso
+C 0x4CAB no la hay
+C 0x4CAF a letras
+C 0x4CB2 la senala con los dos cursores
+C 0x4CB8 y solo una vez
+L 0x4CBC deshacer  Quita dos jugadas, la del ordenador y la del jugador
+C 0x4CC8 una
+C 0x4CCB y otra
+L 0x4CD5 quita_jugada  Vuelve a la posicion inicial y repite el registro menos la ultima
+C 0x4CD5 principio del registro
+C 0x4CDE no hay nada que quitar
+C 0x4CE1 una jugada menos
+C 0x4CF4 cambia el turno
+C 0x4CFB si vuelve a tocar a negras...
+C 0x4CFF ...el numero de jugada baja uno
+L 0x4D06 quita_cifra  Resta uno al numero en letras
+L 0x4D12 quita_repone  Tablero inicial, y a repetir
+L 0x4D19 quita_repite  Una jugada del registro
+C 0x4D23 hasta el final
+C 0x4D2B origen, sin la marca de jaque
+C 0x4D32 destino
+C 0x4D38 la hace
+C 0x4D3E cambian los bandos
+L 0x4D4D quita_fin  A la copia que se dibuja
+B 0x4D51 El registro de la partida: otra pagina de la VRAM con las jugadas y los relojes
+L 0x4D51 registro  Cambia entre el tablero y el registro de jugadas
+C 0x4D59 si toca, a pintar el registro
+C 0x4D5F la pagina 0: el tablero
+C 0x4D66 SETPAG
+C 0x4D73 por 32
+C 0x4D7D el color 1 de la paleta del tablero
+C 0x4D86 SETPLT
+C 0x4DA7 la jugada que piensa, otra vez al letrero
+L 0x4DAB registro_pinta  Pinta las ultimas jugadas en la pagina 1
+C 0x4DB4 la pagina 1
+C 0x4DBC SETPAG
+C 0x4DC3 el color 1, gris claro
+C 0x4DC8 SETPLT
+C 0x4DD2 una raya de color 1
+C 0x4DDD y otra 30 lineas mas abajo
+C 0x4DE8 «logic by attila kovacs»
+C 0x4DEE «made by sch and kadocsa»
+C 0x4DF4 solo un `ret`
+C 0x4DFA «     »
+C 0x4E01 no se ha deshecho nada
+C 0x4E03 «false»
+L 0x4E06 registro_guarda  Guarda el letrero de jugada, que se reaprovecha
+C 0x4E14 en el sitio del tablero de antes
+C 0x4E17 26 bytes de letrero
+C 0x4E1C abajo, columna de las blancas
+C 0x4E22 de quien toca
+C 0x4E28 el numero, uno menos
+C 0x4E2B columna de las negras
+L 0x4E31 registro_jugada  De la ultima hacia atras, de abajo arriba
+C 0x4E3A antes del principio?
+C 0x4E43 la escribe
+C 0x4E4F cambia de bando
+C 0x4E57 el numero, 20 bytes a la izquierda
+C 0x4E63 lo escribe
+C 0x4E66 y uno menos
+C 0x4E6A a la fila de encima, columna de las negras
+L 0x4E6D registro_sube  Sube una fila; se para al llegar a la cabecera
+L 0x4E7C registro_fin  Devuelve el letrero de jugada
+D 0x4E89 0x4EA2 texto_logic  «logic by attila kovacs»
+D 0x4EA2 0x4EBC texto_made  «made by sch and kadocsa»
+D 0x4EBC 0x4EC4 texto_vacio  Cinco espacios: borra el «false»
+D 0x4EC4 0x4ECC texto_false  «false»: sale en el registro cuando se ha deshecho alguna jugada
+B 0x4ECC Quien mueve: el ordenador, el jugador o los dos
+L 0x4ECC juega_por_ti  Opcion MOVE: el ordenador hace tu jugada y luego la suya
+C 0x4ED8 relojes en marcha
+C 0x4EDC de vuelta contra el ordenador
+C 0x4EE8 lleva el ordenador el bando de abajo?
+L 0x4EF1 juega_los_dos  Primero por el otro bando
+C 0x4EF4 cambia de bando
+C 0x4EF9 piensa y mueve
+C 0x4F02 en la demostracion se puede cortar entre jugada y jugada
+L 0x4F06 juega_el_suyo  Y despues con su bando
+L 0x4F16 cambia_lados  Opcion TURN: gira el tablero y cambia de bando
+C 0x4F19 el tablero, del reves
+C 0x4F1E el ordenador juega el bando que tocaba al jugador
+L 0x4F21 otra_partida  Opcion NEW: empieza de nuevo con el mismo nivel
+L 0x4F33 avanza_registro  Repite la jugada siguiente del registro; HL = 0 si no quedan
+C 0x4F3E quedan jugadas?
+C 0x4F41 no
+C 0x4F42 la siguiente
+C 0x4F48 origen
+C 0x4F4F destino, con el bit 7 si fue la ultima
+C 0x4F56 la hace
+C 0x4F59 y la pasa a la copia que se dibuja
+C 0x4F5F no era la ultima
+L 0x4F69 avanza_turno  Cambia el turno
+L 0x4F87 repeticion  Opcion REPLAY: vuelve a pasar la partida desde el principio
+C 0x4F87 0x79: que no quite el cursor
+C 0x4F90 posicion inicial
+C 0x4F94 el registro sigue ahi
+C 0x4F9A desde la primera
+L 0x4F9D repeticion_espera  150 vueltas entre jugada y jugada
+L 0x4F9F repeticion_mira  Un boton la corta
+C 0x4FA8 una blanca
+C 0x4FAF y una negra
+L 0x4FB6 repeticion_fin  Se acabo el registro
+L 0x4FBD numero_en_letrero  A un `ret`: antes hacia algo
+L 0x4FC0 copia_tablero  Pasa el tablero de 10 x 12 a la copia de 8 x 8 que se dibuja
+C 0x4FC0 desde a1
+C 0x4FC3 80 casillas
+L 0x4FC8 copia_casilla  Los bordes no se copian
+C 0x4FCD solo la pieza y el color
+L 0x4FD7 haz_jugada  Hace la jugada DBDE-DBDF si es legal, la apunta y la dibuja
+C 0x4FD7 el letrero de la jugada
+C 0x4FDB para la animacion
+C 0x4FDF origen
+C 0x4FE5 destino
+C 0x4FEE el tablero de antes
+C 0x4FF6 la busca entre las legales
+C 0x4FFB ilegal
+C 0x5001 tope del registro: 400 medias jugadas
+C 0x500B lleno: vuelve a empezar encima
+L 0x500E haz_jugada_apunta  La mete en el registro
+C 0x5013 el final del registro, tambien
+C 0x5016 origen
+C 0x501B destino
+C 0x501F la mueve en pantalla
+C 0x5022 el tablero nuevo, a la copia
+C 0x5028 cambia el turno
+C 0x502D tras las negras, una jugada mas
+C 0x5030 jaque, mate o ahogado?
+L 0x5033 jugada_del_jugador  Pasa a casillas lo que senalan los cursores y contesta el ordenador
+C 0x5037 la partida ha acabado
+C 0x503A origen, en letras
+C 0x5040 a casilla
+C 0x5044 fuera del tablero
+C 0x504A destino
+C 0x5050 a casilla
+C 0x505A la hace; si es ilegal, no vuelve aqui
+L 0x505D piensa  El ordenador piensa y mueve
+C 0x5064 sin efectos
+C 0x506B contra otro jugador no piensa
+C 0x506F tiempo a cero
+C 0x5081 sin jugada todavia
+C 0x5084 el banco 1
+C 0x5087 la busqueda
+C 0x508B la jugada, a letras
+C 0x508E y la hace
+L 0x5094 jugada_a_letras  La mejor jugada, al letrero: «e2-e4»
+C 0x509B origen, a letras
+C 0x50A1 '-'
+C 0x50AD destino
+L 0x50B4 mueve_ordenador  Hace la jugada elegida
+L 0x50B7 sin_elegir  El cursor, sin nada elegido
+L 0x50BC jugada_ilegal  Vuelve sin mover y suena el aviso
+C 0x50BC se salta la vuelta a quien la pidio
+L 0x50C9 aviso  El sonido de jugada ilegal y el tablero otra vez
+L 0x50D5 cuenta_jugada  Una jugada mas, en letras y en numero
+C 0x50D8 tres cifras
+C 0x50DA ':', el que sigue al '9'
+L 0x50DC cuenta_cifra  Suma con acarreo
+L 0x50E5 cuenta_numero  Y en C5E4, el de la maquina
+L 0x50EA descuenta_jugada  Una jugada menos en el letrero
+L 0x50ED descuenta_cifra  Resta con acarreo
+L 0x50F7 sin_uso_gira  Dos veces la de abajo. Nadie la llama
+L 0x50FA sin_uso_gira_copia  Cambia el tablero que se ve por la copia dada la vuelta. Nadie la llama
+L 0x5103 sin_uso_gira_casilla  Casilla a casilla
+B 0x510F Las reglas: legales, jaque, enroque, al paso, coronacion, mate y ahogado
+L 0x510F mira_final  Jaque, mate o ahogado del bando que va a mover
+C 0x511A el bando que va a mover
+C 0x511D esta en jaque?
+C 0x5120 se guarda: distingue el mate del ahogado
+C 0x5124 parpadeo y marca de jaque
+C 0x5127 la pila de listas de jugadas
+C 0x512D sitio libre para las suyas
+C 0x5133 todas sus jugadas
+L 0x513A mira_final_jugada  Prueba una a una hasta dar con una legal
+C 0x513E la hace
+C 0x5141 deja al rey en jaque?
+C 0x5145 no: hay jugada legal y la partida sigue
+C 0x5147 la deshace
+C 0x514E la siguiente
+C 0x5155 no quedan: se acabo
+L 0x515D mira_final_sigue  La deshace y vuelve
+L 0x5165 fin_de_partida  Sin jugadas legales: mate o ahogado
+C 0x516A partida acabada
+C 0x516D la marca de final...
+C 0x5173 ...en el destino de la ultima jugada
+C 0x5178 estaba en jaque?
+C 0x517B mate: la voz (banco 1)
+L 0x5181 ahogado  Tablas por ahogado: «DRAW» hasta que se pulse
+C 0x5187 «DRAW»
+L 0x518D ahogado_espera  Espera al disparo
+D 0x519A 0x51A1 texto_draw  «DRAW»
+L 0x51A1 jaque  Marca el jaque en el registro y hace parpadear la paleta
+C 0x51B1 bit 7 en el origen: el '+' del registro
+C 0x51B2 el parpadeo
+L 0x51B6 se_acabo  Partida acabada: a la escena del mate o a la presentacion
+C 0x51B9 ahogado: a la presentacion
+C 0x51C2 mate: a su escena
+L 0x51C8 escribe_jugada  Escribe una jugada del registro: numero, origen, guion y destino
+C 0x51CD ' '
+C 0x51CF dio jaque?
+C 0x51D3 el dibujo 7Ah es un '+'
+C 0x51D8 origen
+C 0x51DF '-'
+C 0x51E1 fue mate o ahogado?
+C 0x51E5 '+'
+C 0x51EA destino
+C 0x51F3 cuatro bytes: una letra a la derecha
+C 0x51FE el signo o el espacio
+L 0x5211 escribe_letra_de  Una letra de DE
+L 0x5216 en_jaque  A = 1 si el rey del bando C5DE esta atacado
+C 0x5219 la casilla del rey blanco
+C 0x521F la del negro
+L 0x5220 en_jaque_rey  Mira su casilla
+C 0x5221 desde la casilla del rey...
+C 0x522B ...y con su color
+C 0x5233 algo la ataca?
+L 0x5237 comprueba_jugada  Busca la jugada entre las posibles y la hace si no deja al rey en jaque; A = 1, ilegal
+C 0x523B la pila de listas
+C 0x524D todas las del bando
+L 0x5254 comprueba_busca  Compara origen y destino
+C 0x5257 mismo origen?
+C 0x525F mismo destino?
+C 0x5262 es esta
+L 0x5264 comprueba_sigue  La siguiente de la lista
+C 0x526C no esta: ilegal
+L 0x5273 comprueba_legal  La hace y mira al rey
+C 0x5277 la hace
+C 0x527E deja al rey en jaque
+C 0x5287 sus 14 bytes: hacen falta para comer al paso
+C 0x5292 el libro de aperturas
+C 0x5297 siempre cero: no hay libro en este cartucho
+L 0x5298 libro_busca  Sigue la jugada por un arbol de aperturas. No llega a correr: DB85 nunca deja de ser cero
+C 0x529F mismo origen?
+C 0x52AA mismo destino?
+C 0x52AD bit 7: hoja, no hay mas
+C 0x52B2 bit 7: hay otra rama
+L 0x52B8 libro_baja  Baja a la respuesta
+L 0x52BF libro_otra  Prueba la rama siguiente
+L 0x52C6 libro_fuera  Fuera del libro
+L 0x52CE libro_salta  Salta a la rama hermana
+L 0x52DD comprueba_ilegal  La deshace
+L 0x52E0 comprueba_no  A = 1: no vale
+L 0x52E7 mira_enroque  Copia el tablero y clasifica la jugada en B; nadie usa ya ese numero
+C 0x52F1 las marcas de la jugada
+C 0x52F6 bit 6: jugada doble, enroque o al paso
+C 0x52FA la segunda mitad
+C 0x5306 misma casilla: al paso
+L 0x530C enroque_corto  Torre desde la columna h
+L 0x5314 enroque_corto_negro  La de las negras
+L 0x531C enroque_largo  4: el largo
+L 0x4BE4 no_hace_nada  Un `ret`: el final de suma_cifra, que 4DF4 usa para no hacer nada
+L 0x50E9 no_hace_nada_2  Otro `ret`: aqui se escribia el numero de jugada
+B 0x5323 Generador de jugadas. Gemelo del que usa la maquina de pensar en el banco 1 (8A88-8E51), repetido aqui para las reglas
+L 0x5323 genera_jugadas  Apunta en una lista todas las jugadas del bando C5DE, sin mirar si dejan al rey en jaque
+C 0x5326 1: esta en jaque, y entonces no puede enrocar
+C 0x5332 donde empieza la lista de este bando
+C 0x5339 el eslabon que hay que rellenar
+C 0x533C a1, la casilla 21
+L 0x533E genera_casilla  Mira las 78 casillas de a1 a h8, con los bordes
+C 0x5345 que hay
+C 0x5349 vacia
+C 0x534B borde
+C 0x5355 es de los que mueven?
+C 0x5358 sus jugadas
+L 0x535B genera_sigue  Hasta h8, la casilla 98
+B 0x5365 Hacer y deshacer una jugada sobre el tablero
+L 0x5365 haz  Hace la jugada C61A en el tablero
+C 0x5369 detras del enlace de la lista
+L 0x536A haz_parte  Mueve una pieza: origen, destino y marcas
+C 0x536B origen
+C 0x5370 destino
+C 0x5374 las marcas
+C 0x5379 la pieza
+C 0x537C corona?
+C 0x5383 es un rey?
+L 0x5387 haz_mueve  La pone en el destino y vacia el origen
+C 0x538B bit 3: ya se ha movido
+C 0x5390 el origen, vacio
+C 0x5394 jugada doble?
+L 0x5399 haz_corona  Peon (1) con el bit 2 es 5: siempre dama, no hay otra pieza a elegir
+L 0x539E haz_rey  Apunta la casilla nueva del rey
+C 0x539E rey negro?
+L 0x53AA haz_rey_mira  Si enroca, el rey queda marcado con el bit 4
+C 0x53AD enroque?
+L 0x53B6 haz_doble  La otra mitad: la torre, o el peon comido al paso
+C 0x53B9 al registro siguiente
+L 0x53C0 deshaz  Deshace la jugada C61A
+L 0x53C5 deshaz_parte  Devuelve una pieza a su origen
+C 0x53C6 origen
+C 0x53CB destino
+C 0x53CF las marcas
+C 0x53D7 corono?
+L 0x53E2 deshaz_mira  Si era su primera jugada, vuelve a estar sin mover
+C 0x53E2 bit 4: era la primera vez que se movia
+L 0x53E6 deshaz_mueve  La pieza a su sitio y, en el destino, lo comido
+C 0x53EE lo comido, con su color y si se habia movido
+C 0x53F3 jugada doble?
+L 0x53F8 deshaz_corona  La dama vuelve a ser peon
+L 0x53FD deshaz_sin_mover  Quita la marca de movida
+L 0x5402 deshaz_rey  La casilla del rey, la de antes
+L 0x540E deshaz_rey_mira  Si habia enrocado, le quita la marca
+L 0x541A deshaz_doble  La otra mitad
+L 0x5424 atacada  A = 1 si alguna pieza contraria ataca la casilla C606 (C5E0 dice de quien es)
+C 0x5426 16 direcciones: 4 diagonales, 4 rectas y 8 saltos de caballo
+L 0x542F atacada_direccion  Sale de la casilla en una direccion
+C 0x542F cuanto suma
+C 0x5432 pasos dados
+L 0x543A atacada_paso  Un paso mas
+C 0x543B que hay ahi
+C 0x543E una contraria
+C 0x5442 una propia
+C 0x5446 vacia?
+C 0x544A el caballo solo da un paso
+L 0x544E atacada_otra  La direccion siguiente
+L 0x5453 atacada_fin  Devuelve A
+L 0x5455 atacada_contraria  Contraria: vale si no hay una propia delante
+L 0x545E atacada_propia  Propia: marca que tapa
+L 0x5464 atacada_quien  Puede esa pieza llegar por esta direccion?
+C 0x5467 que pieza es
+C 0x5469 los saltos?
+C 0x546E una dama llega por todas
+L 0x5476 atacada_rey  El rey, solo a un paso
+C 0x5479 pegada?
+C 0x547E es el rey
+L 0x5482 atacada_diagonal  Por la diagonal, el alfil y el peon
+C 0x5483 diagonal?
+C 0x5488 alfil
+C 0x548F el peon, pegado
+C 0x5493 es un peon?
+C 0x5499 negro?
+C 0x549E el peon blanco ataca desde abajo
+L 0x54A4 atacada_peon_blanco  Y el negro, desde arriba
+L 0x54AB atacada_recta  Por la recta, la torre
+C 0x54AC torre
+L 0x54B2 atacada_caballo  De salto, el caballo
+C 0x54B3 caballo
+L 0x54B7 atacada_llega  Llega: si es contraria, la casilla esta atacada
+C 0x54B7 era contraria?
+L 0x54C0 atacada_detras  Si es propia, mira que hay detras; no cambia el resultado
+C 0x54C3 el rey tapa
+C 0x54C8 y el caballo
+L 0x54D0 jugadas_de_pieza  Las jugadas de la pieza que hay en C602
+C 0x54D0 recupera la pieza
+C 0x54D3 peon negro?
+C 0x54D7 es el tipo 0: camina al reves
+L 0x54D8 jugadas_tipo  Busca sus direcciones
+C 0x54E1 cuantas tiene
+C 0x54E4 donde empiezan
+L 0x54EE jugadas_direccion  Una direccion
+C 0x54EE cuanto suma
+C 0x54F1 desde su casilla
+L 0x54F7 jugadas_paso  Un paso en esa direccion
+C 0x54FA propia o borde: por aqui no se sigue
+C 0x54FE Z, vacia; NZ, hay una contraria
+C 0x5503 es un peon?
+C 0x5507 apunta la jugada
+C 0x550B ha comido: no sigue
+C 0x5510 el rey, un paso
+C 0x5514 alfil, torre y dama siguen; el caballo no
+L 0x5518 jugadas_otra  La direccion siguiente; al acabar, el rey mira los enroques
+L 0x5525 jugadas_peon  Los peones: avanzar uno, avanzar dos, comer a un lado y al otro
+C 0x5526 comer?
+C 0x552A el salto de dos, ya mirado
+C 0x552D tapado
+C 0x5532 llega a la octava?
+C 0x5536 o a la primera
+L 0x553A jugadas_corona  Bit 5: corona
+L 0x553F jugadas_peon_dos  Si no se ha movido, tambien dos casillas
+C 0x553F apunta el paso
+C 0x5548 ya se ha movido?
+C 0x554A no: prueba la siguiente
+L 0x554F jugadas_peon_salto  El segundo paso
+L 0x5552 jugadas_peon_apunta  Apunta la jugada
+L 0x5558 jugadas_peon_come  Comer: hace falta una contraria
+C 0x5559 vacia: mira si se puede comer al paso
+L 0x5566 jugadas_peon_come_corona  Come y corona
+L 0x556D jugadas_peon_al_paso  Mira la captura al paso
+L 0x5573 al_paso  Apunta la captura al paso, si la ultima jugada fue un peon que dio dos pasos al lado
+C 0x557D las negras, una fila mas abajo
+L 0x557F al_paso_mira  Solo desde la quinta fila (la cuarta, las negras)
+C 0x557F casilla 61
+C 0x5582 casilla 69
+C 0x5585 la ultima jugada
+C 0x5589 era la primera vez que se movia esa pieza?
+C 0x5591 donde ha quedado
+C 0x55A0 un peon?
+L 0x55AF al_paso_apunta  Justo detras del destino: la apunta en dos mitades
+C 0x55AF detras mismo?
+C 0x55B5 bit 6: jugada doble
+C 0x55B7 el peon que come
+C 0x55CF y el comido, que se quita
+L 0x55D8 borra_enlace  La segunda mitad no cuenta como jugada: corta su enlace
+L 0x55E8 mira_paso  Suma C al destino C604 y dice que hay: 0 vacia, 1 contraria, 2 propia, 3 borde
+C 0x55F5 fuera del tablero
+C 0x55F9 lo que hay
+C 0x55FC la pieza, sin color
+C 0x5601 vacia
+C 0x5608 del mismo color?
+L 0x5616 enroques  Los dos enroques del rey
+C 0x5619 el rey se ha movido
+C 0x561C esta en jaque
+C 0x5621 el corto: la torre, tres casillas a la derecha
+L 0x5624 enroque  Prueba un enroque
+C 0x5627 la casilla de la torre
+C 0x5635 una torre sin mover?
+L 0x563C enroque_camino  Todas las casillas entre los dos, vacias y sin atacar
+C 0x5643 vacia?
+C 0x5649 b1 y b8 pueden estar atacadas
+C 0x5651 atacada?
+L 0x565A enroque_apunta  Acerca la casilla al rey; al llegar, lo apunta
+C 0x5661 ha llegado al rey?
+C 0x5665 el rey, dos casillas
+C 0x566C jugada doble
+C 0x566E el rey
+C 0x5677 la torre, al otro lado
+C 0x567E la torre
+L 0x568A enroque_otro  Y despues el largo
+C 0x568B ya se han probado los dos?
+C 0x568E el largo: la torre, cuatro a la izquierda
+L 0x5694 apunta_jugada  Anade una jugada a la lista: enlace, origen, destino, marcas y valor
+C 0x5694 el sitio libre
+C 0x5698 tope de la memoria de jugadas
+C 0x569E no cabe: se pierde
+C 0x56A3 el eslabon siguiente
+C 0x56AD se habia movido?
+C 0x56B4 es su primera vez
+L 0x56B6 apunta_jugada_datos  Los seis bytes
+C 0x56B7 sin siguiente
+C 0x56BD origen
+C 0x56C2 destino
+C 0x56C7 lo comido y las marcas
+C 0x56CC el valor, por calcular
+L 0x56D3 apunta_jugada_llena  Sin sitio: corta la lista
+B 0x56DA De casilla a letras y al reves
+L 0x56DA casilla_a_letras  Casilla D a letras: L = columna, H = fila
+C 0x56DB sin marcas
+C 0x56DF diez por fila
+C 0x56E5 'a' es el 61h
+C 0x56E9 '1' es el 31h
+L 0x56ED divide  D = D / E y A = resto
+L 0x56F1 divide_bit  Ocho bits
+L 0x56F8 divide_cabe  Cabe
+L 0x56FB divide_no  No cabe
+L 0x56FC divide_sigue  Bit siguiente
+L 0x5700 letras_a_casilla  Fila L y columna H, en letras, a casilla; B = A si esta fuera
+C 0x5701 la fila
+C 0x570B del 1 al 8
+C 0x5717 la columna
+C 0x571E de la a a la h
+L 0x5726 letras_mal  Fuera del tablero
+L 0x5728 multiplica_corta  A = D x E, en ocho bits
+L 0x572C multiplica_corta_bit  Un bit
+L 0x5731 multiplica_corta_sigue  El siguiente
+D 0x5739 0x5741 texto_enroque_corto  «o-o» con su posicion: nadie lo escribe
+D 0x5741 0x5749 texto_enroque_largo  «o-o-o», idem: el registro apunta el enroque como la jugada del rey, e1-g1
+D 0x5749 0x5754 relojes_a_cero  Resto de una plantilla: dos casillas en blanco y «0-00-00»
+D 0x5754 0x575B topes_reloj  Lo que sigue a la ultima cifra de segundos, minutos y horas, de derecha a izquierda (4BCF)
+B 0x575B Fundidos: la paleta sube un punto por vuelta hasta la que se pide
+L 0x575B sube_paleta  De negro a la paleta HL en siete pasos
+C 0x575C 32 bytes
+C 0x575E la paleta que se ve
+L 0x5761 sube_paleta_cero  Empieza en negro
+C 0x576A siete pasos
+L 0x576C sube_paleta_paso  Los 16 colores, un paso cada uno
+C 0x5771 el paso, en el nibble alto
+C 0x5776 color 0
+L 0x5778 sube_paleta_azul  Sube el azul si le toca ya
+L 0x5781 sube_paleta_rojo  Sube el rojo
+L 0x5790 sube_paleta_verde  Sube el verde
+C 0x5791 rojo y azul listos
+L 0x579D sube_paleta_pon  Lo manda al VDP
+C 0x57A5 SETPLT
+C 0x57AF 768 vueltas de espera
+L 0x57B2 sube_paleta_espera  Espera entre color y color
+L 0x57C6 sin_uso_baja_paleta  El fundido contrario, a negro. En este banco nadie lo llama; el que corre es b07:6A6C
+C 0x57CA parte de la paleta que se pide
+C 0x57D3 siete pasos
+L 0x57D5 sin_uso_baja_paso  Un paso
+L 0x57D8 sin_uso_baja_color  Azul
+L 0x57E1 sin_uso_baja_rojo  Rojo
+L 0x57EB sin_uso_baja_verde  Verde
+L 0x57F6 sin_uso_baja_pon  Lo manda al VDP
+L 0x5808 sin_uso_baja_espera  Espera
+D 0x581A 0x587A paletas_partida  Las paletas de los tres tableros, NORMAL, BATTLE y RPG: 16 colores de dos bytes, 0RRR0BBB y 00000GGG
+F 0x581A 32
+B 0x587A La puerta al banco 7: 12 bytes que corren en RAM porque el banco 0 desaparece de 0x4000
+L 0x587A salta_al_banco7  Pone la RAM en 0x8000, copia alli la puerta y salta con el destino en HL
+C 0x587B la ranura de la RAM
+C 0x5880 ENASLT
+C 0x5884 la puerta
+C 0x588A 12 bytes
+C 0x5890 ya en RAM
+L 0x5893 puerta_banco7  Suelta el gancho, pone el banco 7 en 0x4000 y salta a HL. Corre en 0x8000
+C 0x589A registro del mapper para 0x4000: aqui el banco 0 desaparece
+C 0x589E ya es el banco 7
+B 0x589F El menu de la partida: seis iconos hechos con sprites
+L 0x589F menu_partida  Saca los iconos y espera a que se elija uno
+C 0x58A3 con el registro a la vista, SELECT solo lo cierra
+C 0x58A6 Y = 60, X = 228
+C 0x58A9 dibujo
+C 0x58B1 icono 1
+C 0x58B4 20 lineas mas abajo
+C 0x58BF icono 2
+C 0x58CD icono 3
+C 0x58D0 contra otro jugador...
+C 0x58D4 ...no salen los tres ultimos
+C 0x58E1 icono 4
+C 0x58EF icono 5
+C 0x58FD icono 6
+C 0x5900 la ultima opcion
+L 0x5904 menu_partida_dos  Contra otro jugador, solo tres
+L 0x5906 menu_partida_nivel  Escribe el nivel debajo
+C 0x590C el maximo?
+C 0x590E «LEVEL MAXIMUM»
+C 0x5913 «Level n»
+L 0x5919 menu_partida_suelta  Espera a que se suelte SELECT
+L 0x5922 menu_partida_mira  Mueve el dedo con arriba y abajo
+C 0x592A SELECT otra vez: lo cierra
+C 0x5933 como en los tableros de color: un paso por pulsacion
+C 0x5940 elegido?
+C 0x5944 abajo?
+C 0x5948 arriba?
+L 0x5955 menu_partida_da_vuelta  De la primera a la ultima
+L 0x595A menu_partida_primera  De la ultima a la primera
+L 0x595D menu_partida_baja  Una mas abajo
+L 0x5969 menu_partida_pon  Guarda la opcion
+L 0x596C menu_partida_dedo  Pone el dedo en Y = 60 + 20 x opcion
+C 0x597E el dedo
+C 0x5980 sprite 0
+L 0x5987 menu_partida_elige  A la rutina de cada opcion
+C 0x5987 borra el letrero
+C 0x598D y los sprites
+C 0x5994 0: empezar otra
+C 0x5998 1: repetir la partida
+C 0x599C 2: el registro de jugadas
+C 0x59A0 3: que mueva el ordenador
+C 0x59A4 4: cambiar de lado
+C 0x59A7 5: rendirse
+L 0x59AD menu_partida_cierra  Sin elegir nada
+L 0x59B6 menu_partida_cierra_espera  Espera a que se suelte SELECT
+D 0x59BE 0x59CE texto_nivel_max  «LEVEL MAXIMUM»
+D 0x59CE 0x59DE texto_nivel_vacio  Trece espacios: lo borra
+B 0x59DE La impresora: F5 en el registro saca la pagina entera como dibujo de puntos
+L 0x59DE imprime  Vuelca 212 lineas de cuatro en cuatro, con ordenes ESC de impresora MSX
+C 0x59DE ESC T12: renglones de 12/144 de pulgada
+C 0x59E4 margen
+C 0x59ED 52 tiras de 4 lineas
+L 0x59EF imprime_tira  Una tira de cuatro lineas
+C 0x59F1 par o impar
+L 0x5A01 imprime_tira_ya  ESC S0512: 512 columnas de puntos
+C 0x5A07 128 bytes por linea
+L 0x5A09 imprime_byte  Cuatro lineas de dos puntos: cuatro columnas de papel
+C 0x5A0A los lee
+C 0x5A0D los imprime
+C 0x5A1C a la tira siguiente
+L 0x5A2C imprime_lee  Lee el mismo byte de cuatro lineas seguidas
+C 0x5A34 NSETRD
+C 0x5A37 linea 1
+C 0x5A40 linea 2
+C 0x5A49 linea 3
+C 0x5A52 linea 4
+L 0x5A5B imprime_columnas  Cuatro columnas: se llama a si misma dos veces y sigue
+L 0x5A5E imprime_dos  Dos columnas
+L 0x5A61 imprime_columna  Una columna de ocho agujas: dos por punto
+L 0x5A66 imprime_punto  Dos bits mas
+C 0x5A71 dos agujas
+L 0x5A74 imprime_punto_sig  Siguiente linea
+C 0x5A78 LPTOUT
+D 0x5A7B 0x5A81 ordenes_papel  CR, ESC «T12»: el avance del papel
+D 0x5A81 0x5A88 ordenes_dibujo  ESC «S0512»: vienen 512 columnas de dibujo
+D 0x5A88 0x5A91 ordenes_renglon  CR, LF y seis espacios de margen
+L 0x5A91 imprime_texto  Manda a la impresora hasta un cero
+C 0x5A95 LPTOUT
+D 0x5A9A 0x5B06 dibujos_normal  El tablero NORMAL: donde esta en la ROM cada dibujo de 16x16. Casilla vacia clara y oscura, sus mitades y la parte de arriba de cada pieza; por color de pieza y de casilla
+F 0x5A9A w4,w4,w6
+D 0x5B06 0x5B1E dibujos_battle  El tablero BATTLE: las seis fichas negras y las seis blancas
+F 0x5B06 w6
+D 0x5B1E 0x5B20 dibujo_battle_vacia  La casilla vacia del BATTLE
+D 0x5B20 0x5B52 dibujos_combate  Las explosiones del BATTLE: dos dibujos por pieza, las seis negras y las seis blancas; el ultimo del rey blanco, 0C80h, no apunta a un dibujo. 66F4 y 6702 la leen mal
+F 0x5B20 w12
+D 0x5B52 0x5B72 dibujos_explosion  Los dos ultimos pasos de la explosion y otros dibujos del BATTLE
+F 0x5B52 w8
+D 0x5B72 0x5B8A tabla_andar  El tablero RPG: que lista de dibujos usa cada pieza al andar; las seis negras y las seis blancas
+F 0x5B72 w6
+D 0x5B8A 0x5C08 dibujos_andar  Las doce listas, acabadas en cero
+F 0x5B8A w6
+D 0x5C08 0x5C20 tabla_atacar  La lista de cada pieza cuando come
+F 0x5C08 w6
+D 0x5C20 0x5C9A dibujos_atacar  Las doce listas de comer, acabadas en cero
+F 0x5C20 w5
+D 0x5C9A 0x5CD0 dibujos_pies  La franja de debajo de cada figura, mientras anda y mientras come
+F 0x5C9A w6
+L 0x5CD0 carga_sprites  Los 17 dibujos de sprites y sus colores
+C 0x5CD6 544 bytes: 17 dibujos
+C 0x5CD9 LDIRVM
+C 0x5CDC los colores
+L 0x5CE5 carga_sprites_color  Todos de color 7
+D 0x5CF3 0x5F13 dibujos_sprites  Los 17 sprites de 16x16: una mano, las siluetas de las seis piezas, tres marcos (redondo, normal y LOCK ON), los seis iconos del menu y el dedo que los senala
+F 0x5CF3 32
+B 0x5F13 El marco de cada tablero
+L 0x5F13 pinta_marco  Dibuja el decorado de alrededor segun el tablero elegido
+C 0x5F17 el NORMAL no lleva marco
+C 0x5F19 BATTLE
+C 0x5F1C RPG: siete filas de suelo
+C 0x5F1E fila 0, columna 1
+L 0x5F21 marco_rpg_fila  Las juntas entre casillas, columna a columna
+L 0x5F24 marco_rpg_columna  Un trozo de 16x16
+C 0x5F30 la baldosa del suelo
+C 0x5F37 16 lineas mas abajo
+L 0x5F46 marco_rpg_borde  La esquina y el borde de arriba
+C 0x5F56 esquina
+C 0x5F5C nueve tramos
+L 0x5F61 marco_rpg_arriba  Un tramo del borde de arriba
+L 0x5F71 marco_rpg_arriba_sig  El siguiente
+C 0x5F7A la otra esquina
+C 0x5F8D veinte tramos por cada lado
+L 0x5F8F marco_rpg_lados  Los lados; cada piedra sale al azar entre dos
+C 0x5F91 al azar...
+C 0x5F94 una piedra
+C 0x5F9B o la otra
+L 0x5F9E marco_rpg_izquierda  Lado izquierdo
+C 0x5FA7 tambien al azar
+L 0x5FB1 marco_rpg_derecha  Lado derecho
+C 0x5FC9 esquina de abajo
+C 0x5FD2 diez tramos
+L 0x5FD4 marco_rpg_abajo  Un tramo del borde de abajo
+L 0x5FE4 marco_rpg_abajo_sig  El siguiente
+C 0x5FEA la ultima esquina
+L 0x5FF4 marco_battle  El marco del BATTLE
+C 0x6001 esquina
+C 0x600A el borde de arriba
+L 0x600F marco_battle_arriba  Tres tramos
+L 0x601F marco_battle_arriba_sig  El siguiente
+C 0x6021 el adorno del centro
+L 0x6030 marco_battle_arriba_2  Y seis tramos mas
+L 0x6035 marco_battle_arriba_3  Un tramo
+L 0x6045 marco_battle_arriba_4  El siguiente
+C 0x6047 la otra esquina
+C 0x6050 el lado izquierdo
+C 0x6054 y el derecho
+C 0x6058 diez trozos
+L 0x605A marco_battle_lados  Los dos lados a la vez
+C 0x605A izquierda
+C 0x606F derecha
+C 0x6082 esquina de abajo
+C 0x608B el borde de abajo
+L 0x6090 marco_battle_abajo  Cinco tramos
+L 0x609F marco_battle_abajo_sig  El siguiente
+C 0x60A2 el adorno
+L 0x60B1 marco_battle_abajo_2  Y tres mas
+L 0x60B6 marco_battle_abajo_3  Un tramo
+L 0x60C5 marco_battle_abajo_4  El siguiente
+C 0x60CB la ultima esquina
+C 0x60D6 nueve lineas del tablero
+L 0x60D8 marco_battle_raya_v  Las rayas verticales, de color 13 en el punto derecho
+L 0x60DB marco_battle_raya_punto  160 lineas
+C 0x60DB NSETRD
+C 0x60E1 deja el punto izquierdo
+L 0x60FB marco_battle_raya_v_sig  La siguiente
+L 0x6103 marco_battle_raya_h  Las horizontales
+L 0x6108 marco_battle_raya_h_byte  160 puntos de color 13
+B 0x611A Pintar un dibujo de la ROM en la VRAM
+L 0x611A pinta_dibujo  Copia a la VRAM HL el dibujo de la direccion DE de la ROM (los primeros 64 KB): C06A lineas de C06B bytes
+C 0x611D pone su banco
+C 0x6121 lineas
+L 0x6125 pinta_dibujo_linea  Una linea
+C 0x6125 bytes
+L 0x612C pinta_dibujo_byte  Dos puntos por byte
+B 0x613E El cursor
+L 0x613E marco_a_casilla  Que casilla hay debajo del marco: B y C en letras; A = 0FFh si esta fuera
+C 0x6141 al elegir la pieza la punta esta 22 lineas mas abajo
+C 0x6147 y al soltarla, 14
+L 0x6149 marco_a_columna  La columna
+C 0x614C donde empieza el tablero
+C 0x614E 160 puntos de ancho
+C 0x6154 entre 20
+C 0x6167 la fila, entre 20
+C 0x6177 tablero del reves?
+C 0x617A entonces 7 menos cada una
+L 0x618B marco_a_letras  A letras
+L 0x6195 marco_fuera  Fuera del tablero
+L 0x6198 casilla_a_marco  Donde poner el marco para senalar una casilla
+C 0x6198 fila y columna
+C 0x61A1 por 20, mas 22
+C 0x61AB por 20, mas 45
+L 0x61B0 mando_a_paso  Cuanto se mueve el marco: B y C, de dos en dos puntos; A = 0FFh si se pulsa el disparo
+C 0x61BB arriba
+C 0x61C0 abajo
+C 0x61C5 izquierda
+C 0x61CA derecha
+L 0x61D1 paso_disparo  Disparo
+L 0x61D4 paso_derecha  Dos puntos a la derecha
+L 0x61D7 paso_izquierda  Dos a la izquierda
+L 0x61DA paso_abajo  Dos hacia abajo
+L 0x61DD paso_arriba  Dos hacia arriba
+B 0x61E0 El bucle de la partida
+L 0x61E0 bucle  Un cuadro: las teclas, los relojes en el registro y el cursor
+C 0x61E0 al paso de la pantalla
+C 0x61E3 SELECT, HOME, DEL, STOP
+C 0x61EA con el registro a la vista...
+C 0x61EC ...el reloj de blancas
+C 0x61F2 ...y el de negras
+L 0x61F8 bucle_tablero  La demostracion se va por su lado
+C 0x61FC a la demostracion
+C 0x6203 el tablero NORMAL lleva el marco suelto
+L 0x6207 bucle_normal  El tablero NORMAL: un marco que se mueve punto a punto
+C 0x620B sin nada elegido: saca el marco
+C 0x6216 algo pulsado?
+L 0x621D bucle_casillas  Los tableros BATTLE y RPG: el cursor va de casilla en casilla
+L 0x6233 mueve_marco  Mueve el marco o elige
+C 0x6237 el disparo elige
+C 0x623E X
+C 0x6245 Y
+C 0x6248 la pinta
+L 0x624B mueve_cursor  Mueve el cursor de casilla o elige
+C 0x6250 el disparo elige
+C 0x6255 arriba
+C 0x6259 abajo
+C 0x625D izquierda
+C 0x6261 derecha
+L 0x6264 cursor_derecha  Una columna mas
+L 0x6268 cursor_izquierda  Una menos
+L 0x626A cursor_columna  Suma B a la columna, dando la vuelta de la h a la a
+C 0x626A el origen
+C 0x6274 o el destino
+L 0x6277 cursor_columna_ya  De 1 a 8
+C 0x627E da la vuelta
+L 0x6285 cursor_abajo  Una fila menos
+L 0x6289 cursor_arriba  Una mas
+L 0x628B cursor_fila  Suma B a la fila, dando la vuelta
+L 0x6298 cursor_fila_ya  De 1 a 8
+L 0x62A4 cursor_pinta  Y lo pinta
+L 0x62A7 esconde_sprites  Y = 0D8h en el primero: el VDP no pinta ninguno
+C 0x62AD 216: fin de la lista
+L 0x62B3 quita_resto_sprites  Aparta los sprites del A al 15
+L 0x62C0 elige  Disparo: primero la pieza y luego el destino
+C 0x62C2 en marcha los relojes
+C 0x62C9 acabada
+L 0x62D5 elige_normal  En el tablero NORMAL
+C 0x62D9 ya hay cursor
+C 0x62DE donde se dejo el marco
+L 0x62EA elige_normal_pon  Saca el marco
+C 0x62ED 1: eligiendo pieza
+L 0x62F5 elige_normal_pieza  Coge la pieza de debajo
+C 0x62F7 ya la llevaba: es el destino
+C 0x62F9 que casilla es
+C 0x62FD fuera del tablero
+C 0x62FE el sonido de coger
+C 0x6301 2: eligiendo destino
+C 0x630C el marco, encima de la casilla
+C 0x631A que pieza hay
+C 0x6323 ninguna: aviso
+C 0x632D es del que mueve?
+L 0x6331 elige_mal  Casilla vacia o pieza contraria: a elegir otra vez, con aviso
+L 0x633D elige_normal_destino  Suelta la pieza
+C 0x6341 recuerda donde queda el marco
+C 0x6349 fuera del tablero
+C 0x6355 la juega
+L 0x6358 elige_casillas  Lo mismo en BATTLE y RPG
+L 0x636D elige_casillas_pon  Saca el cursor
+L 0x6378 elige_casillas_pieza  Coge la pieza de la casilla
+C 0x637C 2: eligiendo destino
+C 0x6389 '-'
+C 0x6391 que pieza hay
+C 0x639A ninguna
+C 0x63A4 es del que mueve?
+L 0x63AB elige_casillas_destino  Y la suelta
+C 0x63B4 sin cursor
+C 0x63C2 la juega
+B 0x63C5 Las animaciones de mover y de comer: una por tablero
+L 0x63C5 anima_jugada  Mueve la pieza de C040 a DC00 en pantalla
+C 0x63C9 si se ve el registro, vuelve al tablero
+C 0x63D0 NORMAL
+C 0x63D4 BATTLE
+C 0x63D7 RPG
+L 0x63DA anima_rpg  RPG: primero el combate, si come, y luego anda hasta alli
+C 0x63E4 la pieza que mueve
+C 0x63F2 donde esta el destino en la VRAM
+C 0x63FB lo que hay alli
+C 0x6405 16 lineas mas abajo, los pies
+C 0x640E nada que comer
+C 0x6413 los dibujos de la que cae
+L 0x641B anima_rpg_cae  Los de su color
+L 0x6429 anima_rpg_pies  Y los de sus pies
+C 0x642E el peon?
+C 0x6432 los del peon
+C 0x6437 los demas
+L 0x643A anima_rpg_combate  Con su sonido
+C 0x643E el sonido de caer
+L 0x6441 anima_rpg_combate_paso  Un dibujo del combate, y otro, hasta el cero
+C 0x6445 fin de la lista
+C 0x6459 el cuerpo
+C 0x646A cuatro lineas
+C 0x646F los pies
+C 0x6473 20.480 vueltas de espera
+L 0x6476 anima_rpg_combate_espera  Espera
+L 0x647F vuelve_banco1_y_anda  Resto: nadie salta aqui
+D 0x6484 0x649C tabla_pasos  El sonido de cada pieza al andar en el tablero RPG: las seis negras y las seis blancas
+F 0x6484 w6
+L 0x649C anima_rpg_anda  Busca el sonido de la que anda
+C 0x64AA la tabla empieza por el peon, el tipo 1
+L 0x64B2 anima_rpg_anda_color  Las blancas, seis mas alla
+L 0x64C0 anima_rpg_anda_suena  Y lo toca
+C 0x64C7 vuelve ahi
+C 0x64CE el sonido de la pieza
+L 0x64CF anima_rpg_vacia  Vacia origen y destino y vuelve a pintar el tablero
+C 0x64DA sin pieza
+C 0x64DD el tablero sin ella
+C 0x64F3 a donde va: X en bytes, Y en pares de lineas
+C 0x6503 el origen, vacio
+C 0x6513 de donde sale
+C 0x6521 por 128
+C 0x6524 la esquina del tablero
+L 0x6530 anima_rpg_lista  La lista de dibujos de andar de esa pieza
+C 0x6539 empieza por el peon, el tipo 1
+L 0x6541 anima_rpg_lista_color  Las blancas, seis mas alla
+L 0x654F anima_rpg_lista_pies  Y los pies: dama, torre y rey llevan otros
+C 0x6569 torre, dama o rey?
+L 0x6572 anima_rpg_lista_pies_2  Los demas
+L 0x6575 anima_rpg_lista_ya  Guarda las dos listas
+L 0x657C anima_rpg_paso  Un paso: primero en X
+C 0x6587 cuanto falta
+C 0x6588 a la izquierda
+C 0x658B ya esta en su columna
+L 0x658F anima_rpg_izquierda  Dos puntos a la izquierda, borrando el rastro
+L 0x6598 anima_rpg_derecha  Dos puntos a la derecha
+L 0x659F anima_rpg_x  La columna nueva
+L 0x65A2 anima_rpg_vertical  Y a la vez en Y
+C 0x65AA hacia arriba
+L 0x65B1 anima_rpg_arriba  Dos lineas hacia arriba
+L 0x65BA anima_rpg_abajo  Dos lineas hacia abajo
+L 0x65C1 anima_rpg_y  La linea nueva
+L 0x65C4 anima_rpg_pinta  Donde cae ahora
+L 0x65DD anima_rpg_pinta_ya  Pinta el cuerpo
+L 0x65E1 anima_rpg_cuerpo  El dibujo siguiente de la lista, que da la vuelta
+L 0x65F6 anima_rpg_cuerpo_ya  16 lineas
+L 0x660A anima_rpg_pie  Y el de los pies
+L 0x661E anima_rpg_pie_ya  Cuatro lineas y cinco cuadros de espera
+C 0x662B cinco cuadros por paso
+L 0x664E anima_rpg_fin  Ha llegado
+L 0x6654 borra_izquierda  Repone el suelo de la columna que deja al ir a la derecha
+L 0x6657 borra_columna  Una columna de un byte, 20 lineas, con la baldosa BF80
+L 0x6663 borra_columna_16  Las 16 de arriba
+L 0x6671 borra_columna_16b  Siguiente linea del dibujo
+L 0x6678 borra_columna_16c  Siguiente linea de la pantalla
+L 0x6686 borra_columna_4  Y las cuatro de los pies
+L 0x6694 borra_columna_4b  Siguiente linea del dibujo
+L 0x669B borra_columna_4c  Siguiente linea de la pantalla
+L 0x669E borra_derecha  Repone la columna que deja al ir a la izquierda
+L 0x66A8 borra_derecha_ya  La misma rutina
+L 0x66AA borra_arriba  Repone las dos lineas que deja al bajar
+L 0x66AD borra_lineas  Dos lineas de la baldosa
+L 0x66BE borra_abajo  Repone las dos que deja al subir
+L 0x66C7 anima_battle  BATTLE: la explosion, si come, y la pieza salta de casilla en casilla
+C 0x66D1 la pieza que mueve
+C 0x66E8 lo que hay en el destino
+C 0x66F1 nada que comer
+C 0x66F4 por dos, y tendria que ser por cuatro: la tabla lleva dos dibujos por pieza
+C 0x66F5 los dibujos de la que cae
+L 0x66FD anima_battle_cae  Suma 24 si es negra, y la tabla lleva las negras delante: sale el color contrario
+L 0x670B anima_battle_explota  Dos dibujos propios y dos comunes
+C 0x670B el sonido
+C 0x671A los dos suyos
+C 0x671D los dos ultimos
+C 0x6728 y la casilla vacia
+L 0x6731 anima_battle_mueve  Quita la pieza y la hace saltar
+C 0x6738 destino
+C 0x6743 origen
+L 0x6751 anima_battle_paso  Una casilla hacia el destino, en X, en Y o en las dos
+C 0x6751 el sonido del salto
+C 0x6760 a la izquierda
+L 0x6767 anima_battle_izquierda  Una columna menos
+L 0x676D anima_battle_derecha  Una mas
+L 0x6771 anima_battle_x  La columna nueva
+L 0x6774 anima_battle_vertical  Y la fila
+L 0x677F anima_battle_arriba  Una fila menos
+L 0x6785 anima_battle_abajo  Una mas
+L 0x6789 anima_battle_y  La fila nueva
+L 0x678C anima_battle_pinta  La pinta en la nueva y repone la de antes
+C 0x679D la casilla que deja
+C 0x67AE ha llegado
+L 0x67AF anima_battle_espera  Entre salto y salto
+L 0x67B2 anima_battle_espera_mas  24.576 vueltas
+L 0x67B9 explosion  Pinta B dibujos seguidos de la lista HL
+C 0x67CC 16.384 vueltas de espera
+L 0x67CF explosion_espera  Espera
+L 0x67DA anima_normal  NORMAL: solo si come, la pieza comida se va apagando
+C 0x67E4 la pieza que mueve
+C 0x67FC lo que hay en el destino
+C 0x6804 no come: solo el sonido
+C 0x6807 el sonido de comer
+C 0x680A ocho pasos
+L 0x680C desvanece  Un paso de los ocho
+C 0x6810 16 lineas
+L 0x6812 desvanece_linea  Una linea de 16 puntos
+L 0x6814 desvanece_punto  Lee dos puntos y los sube un color, hasta el de la casilla
+C 0x681E el punto izquierdo
+C 0x6820 del 7 en adelante ya no es de la pieza
+L 0x6827 desvanece_sube  Un color mas
+L 0x682B desvanece_borde  En la fila de arriba las dos ultimas lineas son del canto del tablero
+L 0x6839 desvanece_fondo  Ya es fondo: el color de la casilla
+C 0x683E casilla oscura?
+L 0x6847 desvanece_oscura  9: casilla oscura
+L 0x684B desvanece_clara_mira  Las dos ultimas lineas son de la casilla de encima
+L 0x6850 desvanece_clara  13: casilla clara
+L 0x6852 desvanece_derecho  Y lo mismo con el punto derecho
+L 0x6868 desvanece_derecho_sube  Un color mas
+L 0x686B desvanece_canto  En el canto del tablero no se toca
+L 0x6874 desvanece_derecho_borde  Como 682B, para el derecho
+L 0x6882 desvanece_derecho_fondo  Como 6839
+L 0x6890 desvanece_derecho_oscura  9
+L 0x6894 desvanece_derecho_mira  Como 684B
+L 0x6899 desvanece_derecho_clara  13
+L 0x689B desvanece_pon  Junta los dos y los devuelve a la VRAM
+C 0x68B5 a la linea siguiente
+C 0x68BD 4.096 vueltas de espera
+L 0x68C0 desvanece_espera  Entre paso y paso
+L 0x68CB desvanece_canto_derecho  En el canto, nada
+B 0x68D2 De letras a fila y columna
+L 0x68D2 fila_columna  D = fila y E = columna en letras; deja B = fila contando desde arriba y C = columna, de 0 a 7
+C 0x68D9 7 menos la fila
+C 0x68DE la columna
+L 0x68E1 fila_columna_girada  Lo mismo, contando si el tablero esta del reves
+C 0x68F4 7 menos cada una
+L 0x68FC que_hay  A = la pieza de la fila B y la columna C; HL, su sitio en la copia
+C 0x6901 por ocho
+C 0x6906 la copia del tablero
+L 0x690C que_hay_girada  Lo mismo con el tablero del reves
+C 0x691C 63 menos la casilla
+L 0x6923 que_hay_girada_ya  La lee
+B 0x6929 Dibujar el tablero entero
+L 0x6929 pinta_tablero  Pinta las 64 casillas del tablero elegido
+C 0x692D si estaba el registro, vuelve al tablero
+C 0x6930 casillas claras y oscuras
+C 0x6937 NORMAL
+C 0x693B BATTLE
+C 0x693E RPG
+L 0x6941 pinta_rpg  Las ocho filas del RPG
+L 0x6943 pinta_rpg_fila  Las ocho columnas
+L 0x6945 pinta_rpg_casilla  Una casilla
+L 0x6952 pinta_rpg_pieza  Una casilla del RPG: 16 lineas de figura y 4 de pies
+C 0x6953 que pieza hay
+C 0x695A donde cae
+C 0x6964 vacia
+C 0x6968 la lista de andar de esa pieza
+L 0x6970 pinta_rpg_color  Las blancas, seis mas alla
+L 0x697E pinta_rpg_ya  Salta tres instrucciones repetidas
+L 0x6980 pinta_rpg_resto  Resto: la misma eleccion de color, saltada
+L 0x698B pinta_rpg_primero  El primer dibujo de la lista
+L 0x698F pinta_rpg_dibujo  La figura
+C 0x69A2 16 lineas mas abajo
+L 0x69A6 pinta_rpg_pies  Los pies: las negras del 4 en adelante llevan otros
+L 0x69B8 pinta_rpg_pies_resto  Resto saltado
+L 0x69BE pinta_rpg_suelo  O la baldosa
+L 0x69C1 pinta_rpg_pies_ya  Cuatro lineas
+L 0x69D2 pinta_rpg_vacia  Casilla vacia
+C 0x69D8 casilla oscura?
+C 0x69DD la oscura, dos medias baldosas
+L 0x69DF pinta_rpg_vacia_media  Media baldosa
+L 0x69FB pinta_battle  Las ocho filas del BATTLE
+L 0x69FD pinta_battle_fila  Las ocho columnas
+L 0x69FF pinta_battle_casilla  Una casilla
+L 0x6A0C pinta_battle_pieza  Una casilla del BATTLE
+L 0x6A14 pinta_battle_esta  Pinta la pieza C06D en la fila B y la columna C
+C 0x6A1E vacia
+C 0x6A22 los dibujos de las piezas
+L 0x6A2A pinta_battle_color  Las blancas, seis mas alla
+L 0x6A38 pinta_battle_ya  Salta tres instrucciones repetidas
+L 0x6A3A pinta_battle_resto  Resto saltado
+L 0x6A45 pinta_battle_dibujo  16x16
+L 0x6A5A pinta_battle_vacia  La casilla vacia
+L 0x6A5F pinta_normal  El NORMAL: nueve filas, porque cada pieza asoma por la casilla de encima
+L 0x6A61 pinta_normal_fila  Ocho columnas
+L 0x6A63 pinta_normal_casilla  Una casilla
+L 0x6A70 pinta_normal_pieza  Una casilla del NORMAL: el dibujo de 16x16 y un marco de dos puntos
+C 0x6A74 donde cae
+C 0x6A7A la novena fila es el canto de delante
+L 0x6A7F pinta_normal_que  Que pieza hay
+C 0x6A8C tablero del reves?
+L 0x6A96 pinta_normal_que_ya  La lee
+C 0x6AA2 vacia
+C 0x6AA7 los dibujos de las piezas
+L 0x6AAF pinta_normal_color  Las negras, 24 bytes mas alla
+L 0x6AB8 pinta_normal_casilla_color  Y en casilla oscura, 12 mas
+L 0x6AC0 pinta_normal_fila_0  En la fila de arriba van sin nada detras: otros 48 mas alla
+C 0x6AC5 el canto
+L 0x6AD1 pinta_normal_dibujo  El dibujo
+C 0x6AF6 marco de color 13
+C 0x6AFB 9
+L 0x6B02 pinta_normal_clara  Los dos colores, al reves
+L 0x6B0C pinta_normal_marco  El marco: dos puntos a cada lado y cuatro lineas debajo
+C 0x6B0C 13 lineas
+C 0x6B15 primera fila
+C 0x6B1A la ultima
+L 0x6B1D pinta_normal_lado  Tres lineas con el color de la casilla de detras
+L 0x6B1F pinta_normal_lado_linea  Los dos lados
+L 0x6B30 pinta_normal_lado_der  El derecho
+L 0x6B45 pinta_normal_lado_2  Las demas, con el de la casilla
+L 0x6B56 pinta_normal_lado_2_der  El derecho
+C 0x6B67 el canto no lleva mas
+C 0x6B6E cuatro lineas debajo
+L 0x6B70 pinta_normal_debajo  Una linea de 20 puntos
+L 0x6B75 pinta_normal_debajo_byte  Dos puntos
+L 0x6B82 pinta_normal_vacia  Los dibujos de la casilla vacia
+L 0x6B8C pinta_normal_vacia_fila  Segun la fila
+C 0x6B8F la de arriba
+C 0x6B92 el canto
+L 0x6B9D pinta_normal_vacia_ya  A pintarla
+L 0x6BA1 pinta_normal_canto  El canto de delante
+L 0x6BAB pinta_normal_canto_ya  A pintarlo
+L 0x6BAE pinta_normal_primera  En la primera fila detras no hay nada: color 0
+L 0x6BB5 pinta_normal_ultima  El canto: tres lineas mas oscuras
+C 0x6BC4 8
+L 0x6BC6 pinta_normal_ultima_ya  Con ese color
+L 0x6BCC pinta_normal_ultima_clara  11
+L 0x6BD0 casilla_a_vram  HL = donde empieza en la VRAM la casilla de la fila B y la columna C
+C 0x6BD8 20 lineas por fila
+L 0x6BDB casilla_a_vram_fila  Suma filas
+L 0x6BDE casilla_a_vram_columna  Y la columna
+C 0x6BDF la esquina: X = 46, Y = 24
+C 0x6BEA diez bytes, 20 puntos
+L 0x6BF0 casilla_a_vram_fin  Lista
+L 0x6BF2 sin_uso_gira_casilla_vram  Resto: girar la casilla si el tablero esta del reves
+L 0x6BFF casilla_a_sprite  B y C a la Y y la X del marco del cursor
+C 0x6C06 por 20, mas 46
+C 0x6C11 por 20, mas 24
+B 0x6C16 El cursor, con sprites
+L 0x6C16 pinta_cursor  Pinta el cursor del tablero que toque
+L 0x6C1F cursor_suelto  NORMAL: un marco que va punto a punto
+C 0x6C25 le toca al ordenador?
+C 0x6C2B contra otro jugador siempre se ve
+L 0x6C2F cursor_suelto_ya  Eligiendo pieza, el marco solo
+C 0x6C3C el dibujo del marco
+C 0x6C3F blanca
+C 0x6C44 sin mas sprites
+L 0x6C4A cursor_suelto_lleva  Con la pieza cogida: marco en el origen y la silueta de la pieza, que se mueve
+C 0x6C66 el marco
+C 0x6C70 la pieza
+C 0x6C72 un dibujo por pieza
+C 0x6C7B la silueta
+L 0x6C84 cursor_marco  BATTLE y RPG
+L 0x6C94 cursor_marco_ya  Eligiendo pieza, un marco
+C 0x6CA7 el marco
+L 0x6CB7 cursor_marco_dos  Y con ella cogida, dos
+L 0x6CBC senala_jugada  Un marco en el origen y otro en el destino
+C 0x6CBC el origen
+L 0x6CCE senala_normal  En el NORMAL cuenta si el tablero esta del reves
+L 0x6CD4 senala_origen  El primer marco
+C 0x6CE0 el destino
+L 0x6CF4 senala_normal_destino  Tambien girado
+L 0x6CFC senala_destino  El segundo marco: en BATTLE cambia si hay algo que comer
+C 0x6D0D casilla vacia: el marco redondo
+C 0x6D1F pieza propia o contraria?
+L 0x6D26 senala_negras  Lo mismo cuando mueven negras
+L 0x6D35 senala_comer  24h: «LOCK ON»
+L 0x6D39 senala_otros  20h: el marco de siempre
+L 0x6D3B senala_ya  Lo pone
+L 0x6D4E parpadeo  Al dar jaque, el borde y el color 0 cambian al azar diez veces, cada tres cuadros
+C 0x6D4F GETPLT: el color 0 de ahora
+C 0x6D5A diez veces
+L 0x6D5C parpadeo_vez  Un color al azar
+C 0x6D5F azul
+C 0x6D62 rojo y azul...
+C 0x6D67 SETPLT
+C 0x6D6E tres cuadros
+C 0x6D79 y vuelve el de antes
+B 0x6D8A La RAM del ajedrez
+L 0x6D8A pon_variables  Borra C400-DC6B y reparte las tablas empaquetadas
+C 0x6D8D 6.252 bytes
+L 0x6D90 pon_variables_borra  Todo a cero
+C 0x6D98 los trozos
+L 0x6D9B pon_variables_trozo  Cada trozo: direccion, cuantos bytes y los bytes; direccion 0, el final
+L 0x6DA4 pon_variables_byte  Los copia
+D 0x6DAC 0x6DBB var_aperturas  A C440: las cuatro primeras jugadas (8727): e2-e4 y d2-d4 para las blancas, e7-e5 y d7-d5 para las negras. El tercer byte de cada una no se lee
+F 0x6DAC 3,3
+D 0x6DBB 0x6DF3 var_tablas  A C480: hacia donde anda cada pieza (de la 0 a la 24), donde empieza cada tipo, cuantas tiene, lo que vale y la fila inicial
+F 0x6DBB 4,8,8,8,7,7,6,8
+D 0x6DF3 0x6DF9 var_reyes  A C54F: las casillas de los reyes (4B3C las cambia) y el 0FFh que cierra la lista
+D 0x6DF9 0x6E02 var_turno  A C5DA: de quien es el turno y que bando lleva el ordenador
+D 0x6E02 0x6E1C var_punteros  A C603: los bytes altos, todos C5h, de los indices de una casilla
+D 0x6E1C 0x6E21 var_libre  A C622: el sitio libre de las listas
+D 0x6E21 0x6E32 var_casillas_perdidas  A D672: son las 14 casillas que le faltan a la tabla de D700 (primera fila y a2-d2); tendrian que ir a D6F2. Un bit cambiado, 72h por F2h, las deja donde nadie las lee
+D 0x6E32 0x6E73 var_casillas_blancas  A D700: cuanto vale cada casilla para las blancas (D6DD + casilla)
+D 0x6E73 0x6EC4 var_casillas_negras  A D76C, D775 y D843: lo mismo para las negras (D755 + casilla)
+D 0x6EC4 0x6EE5 var_rey_mas  A DB3C: +2 alrededor de cada rey
+D 0x6ED9 0x6EE5 var_rey_menos  A DB5D y DB67: el final de la tabla que lo quita (DB53)
+D 0x6EE5 0x6F28 var_tablero  A DB87: una posicion inicial con dama y rey cambiados; 4FC0 la pisa antes de verse
+F 0x6EE5 3,8
+D 0x6F28 0x6F30 var_reloj  A DBD0 y DBDC: el segundero y el modo del cursor
+D 0x6F30 0x6F77 var_letreros  A DBEA: los letreros «Level 1», «001», la jugada y los dos relojes
+B 0x6F77 Los efectos de sonido: cada rutina pone uno en los tres canales
+L 0x6F77 fx_comer_normal  Comer en el tablero NORMAL
+C 0x6F7D canal A, con ruido
+C 0x6F83 canal B
+C 0x6F89 canal C
+D 0x6F96 0x6FC8 fx_comer_normal_datos  Tres canales: numero de sitio, donde empiezan los pasos, periodo de tono y registros; luego pasos de registro, valor y cuadros
+L 0x6FC8 fx_salto  Cada salto de una pieza en el BATTLE
+D 0x6FE7 0x7019 fx_salto_datos  Sus tres canales
+L 0x7019 fx_coger  Coger y soltar en el tablero NORMAL
+D 0x7038 0x7069 fx_coger_datos  Sus tres canales
+L 0x7069 fx_sin_uso_6  Un efecto con el sitio 6. Nadie lo llama
+D 0x7087 0x70B7 fx_sin_uso_6_datos  Sus tres canales
+L 0x70B7 fx_comer_battle  La explosion del BATTLE: solo el canal C
+D 0x70CA 0x70E0 fx_comer_battle_datos  Un canal
+L 0x70E0 fx_sin_uso_8  Un efecto entero, con su rutina, que nadie llama
+D 0x70FF 0x7132 fx_sin_uso_8_datos  Sus tres canales
+L 0x7132 fx_sin_uso_9  Otro, solo en el canal A. Nadie lo llama
+D 0x7144 0x7157 fx_sin_uso_9_datos  Un canal
+L 0x7157 fx_sin_uso_10  Y otro. Nadie lo llama
+D 0x7175 0x71BA fx_sin_uso_10_datos  Sus tres canales
+L 0x71BA fx_peon_negro  El peon negro al andar en el RPG
+D 0x71D9 0x720A fx_peon_negro_datos  Sus tres canales
+L 0x720A fx_peon_y_alfiles  El peon blanco y los alfiles
+D 0x7229 0x725C fx_peon_y_alfiles_datos  Sus tres canales
+L 0x725C fx_torre_dama_rey  La torre, la dama y el rey blancos
+D 0x727B 0x72B6 fx_torre_dama_rey_datos  Sus tres canales
+L 0x72B6 fx_caballo  Los caballos
+D 0x72D5 0x7305 fx_caballo_datos  Sus tres canales
+L 0x7305 fx_dama_negra  La dama negra
+D 0x7324 0x7356 fx_dama_negra_datos  Sus tres canales
+L 0x7356 fx_torre_negra  La torre negra
+D 0x7375 0x73A7 fx_torre_negra_datos  Sus tres canales
+L 0x73A7 fx_rey_negro  El rey negro
+D 0x73C6 0x73F8 fx_rey_negro_datos  Sus tres canales
+L 0x73F8 fx_comer_rpg  Comer en el RPG
+D 0x7417 0x7449 fx_comer_rpg_datos  Sus tres canales
+L 0x7449 fx_aviso  Jugada ilegal o casilla equivocada
+D 0x7468 0x7507 fx_aviso_datos  Sus tres canales
+L 0x7507 fx_calla  Quita todos los efectos
+C 0x7511 los 61 sitios de 10 bytes
+L 0x7514 fx_calla_byte  A cero
+C 0x751C ningun sitio sonando en cada canal
+B 0x752F El tocador de efectos: 20 sitios por canal; el de numero mas bajo tapa a los demas
+L 0x752F fx_canal_a  Un efecto de tono en el canal A
+C 0x752F mezclador: tono A
+L 0x7533 fx_canal_a_ruido  Tono y ruido en el canal A
+C 0x7533 tono A y ruido A
+L 0x7535 fx_canal_a_pon  En los sitios del canal A
+L 0x753A fx_canal_b  Un efecto de tono en el canal B
+C 0x753A tono B
+L 0x753E fx_canal_b_ruido  Con ruido en el B: nadie la llama
+L 0x7540 fx_canal_b_pon  En los sitios del canal B
+L 0x7545 fx_canal_c  Un efecto de tono en el canal C
+C 0x7545 tono C
+L 0x7549 fx_canal_c_ruido  Tono y ruido en el canal C
+C 0x7549 tono C y ruido C
+L 0x754B fx_canal_c_pon  En los sitios del canal C
+L 0x754E fx_pon  Apunta el efecto DE en su sitio
+C 0x754F que sitio
+C 0x7552 por diez
+L 0x755B fx_pon_ya  Rellena los diez bytes
+C 0x755B recien puesto
+C 0x755E el mezclador
+C 0x7560 donde empiezan los pasos
+C 0x7566 por donde va
+C 0x756A a donde vuelve
+C 0x756E ya
+C 0x7571 los registros de arranque
+L 0x7576 fx_cuadro  Un cuadro de los tres canales
+C 0x757A la primera vez, prepara el PSG
+C 0x757C que suena en el A
+C 0x757F en el B
+C 0x7582 y en el C
+C 0x7585 el mezclador
+C 0x7588 el paso de cada uno
+C 0x758B cuenta cuadros en el A
+C 0x758E en el B
+C 0x7591 y en el C
+L 0x7594 fx_prepara  La primera vez
+L 0x759C fx_prepara_registro  Los pares registro y valor
+D 0x75A8 0x75B1 fx_registros  Mezclador cerrado y los tres volumenes a cero
+L 0x75B1 fx_busca_a  Que efecto toca ahora en el canal A
+L 0x75BA fx_busca_b  En el B
+L 0x75C3 fx_busca_c  En el C
+L 0x75CA fx_busca  El primer sitio ocupado manda
+L 0x75CC fx_busca_sitio  Mira los 20
+C 0x75D0 ocupado
+C 0x75D9 ninguno
+L 0x75DC fx_encontrado  Es otro que el de antes, o acaba de llegar?
+C 0x75E3 recien puesto?
+C 0x75E9 el mismo: sigue
+L 0x75EA fx_cambia  Apunta el nuevo y reinicia los de menos importancia
+L 0x75FD fx_cambia_resto  Los que tapa, al acabar este, vuelven con sus registros
+L 0x7607 fx_cambia_sig  El siguiente
+L 0x760E fx_arranca  Manda sus registros de arranque
+L 0x7616 fx_arranca_registro  Registro y valor hasta 0FFh
+L 0x7622 fx_mezclador  Junta los mezcladores de los tres
+C 0x7628 suena algo en el A?
+L 0x7631 fx_mezclador_b  El del B
+L 0x763F fx_mezclador_c  El del C
+L 0x764D fx_mezclador_pon  Y al registro 7
+L 0x7659 fx_pasos  Manda el paso actual de cada canal
+L 0x767B fx_paso  Un registro y su valor
+L 0x7687 fx_cuenta_a  Cuenta los cuadros del canal A
+C 0x768B registros 0 y 1
+L 0x768F fx_cuenta_b  Los del B
+C 0x7693 registros 2 y 3
+L 0x7697 fx_cuenta_c  Los del C
+C 0x769B registros 4 y 5
+L 0x769D fx_cuenta  Los 20 sitios del canal
+L 0x769F fx_cuenta_sitio  Uno a uno
+L 0x76AE fx_cuenta_uno  Un cuadro menos del paso
+L 0x76B8 fx_paso_siguiente  Pasa al paso siguiente
+C 0x76C2 0FFh: se acabo
+C 0x76C5 0FEh: vuelve a empezar
+L 0x76D5 fx_acaba  Calla el canal y deja libre el sitio
+C 0x76D8 periodo bajo
+C 0x76DC periodo alto
+C 0x76E3 volumen
+L 0x76EB fx_repite  Vuelve al primer paso
+D 0x76FC 0x8000 relleno_b00  Ceros hasta el final del banco
+# --- AUTO (tools/anota.py): no tocar a mano, se reescribe ---
+C 0x4024 BC es cero?
+C 0x4025 Pone la RAM a cero
+C 0x4069 con el
+C 0x4077 RSLREG
+C 0x4082 suma A a HL
+C 0x4084 Junta la marca de ranura expandida
+C 0x4086 con el
+C 0x4093 al nibble alto
+C 0x40a8 WRTPSG
+C 0x40c4 la ranura del cartucho
+C 0x40d7 la ranura del cartucho
+C 0x40dc ENASLT
+C 0x40e1 el registro del mapper para 0x8000
+C 0x40f8 el banco puesto por la lectura de graficos
+C 0x40fb pone el banco A en 0x8000
+C 0x4106 la semilla del azar
+C 0x4110 la semilla del azar
+C 0x411e cero?
+C 0x4153 R#1
+C 0x4156 WRTVDP
+C 0x415e R#8
+C 0x4161 WRTVDP
+C 0x4169 copia de R#8
+C 0x416e R#8
+C 0x4171 WRTVDP
+C 0x4174 copia de R#1
+C 0x4179 R#1
+C 0x417c WRTVDP
+C 0x4182 Sprites y pantalla fuera
+C 0x418d Llena BC bytes de VRAM desde 0
+C 0x4192 desde la VRAM 0x0000
+C 0x4196 BIGFIL
+C 0x4199 Aparta los 32 sprites y olvida sus colores
+C 0x41a8 su `ret`
+C 0x41b0 su `ret`
+C 0x41b8 su `ret`
+C 0x41c1 su `ret`
+C 0x41c9 su `ret`
+C 0x41cc SCREEN 5
+C 0x41dc EXTROM
+C 0x41e7 EXTROM
+C 0x41ec valor 0x00
+C 0x41ee WRTVDP
+C 0x41f1 copia de R#8
+C 0x41f6 R#8
+C 0x41f9 WRTVDP
+C 0x41fc Sprites y pantalla fuera
+C 0x41ff copia de R#9
+C 0x4207 WRTVDP
+C 0x420c valor 0x0D
+C 0x420e WRTVDP
+C 0x4211 copia de R#1
+C 0x4216 R#1
+C 0x4219 WRTVDP
+C 0x421c copia de R#1
+C 0x4221 R#1
+C 0x4224 WRTVDP
+C 0x4229 valor 0xEF
+C 0x422b WRTVDP
+C 0x422e R#11
+C 0x4232 WRTVDP
+C 0x4235 R#6
+C 0x4239 WRTVDP
+C 0x423c 0xFFFF bytes
+C 0x4243 BIGFIL
+C 0x4252 EXTROM
+C 0x4257 a la paleta
+C 0x425b a la paleta
+C 0x4262 ...y los demas van seguidos por el puerto de la paleta
+C 0x426d Pinta la letra A en la direccion HL de la VRAM y deja HL en la siguiente
+C 0x4274 cero?
+C 0x4275 Busca su dibujo, 8 bytes
+C 0x427f por 8
+C 0x4285 color de las letras y sus marcas: bit 7 negativo, bit 6 doble alto
+C 0x428e al nibble alto
+C 0x4290 el color, en los dos puntos del byte
+C 0x4293 color de las letras y sus marcas: bit 7 negativo, bit 6 doble alto
+C 0x4298 Apunta si va en negativo
+C 0x429a 0FFh: ninguno
+C 0x429c letra en negativo
+C 0x429f color de las letras y sus marcas: bit 7 negativo, bit 6 doble alto
+C 0x42a4 Apunta si va a doble alto
+C 0x42a6 0FFh: ninguno
+C 0x42a8 letra de doble alto
+C 0x42ae NSTWRT
+C 0x42b6 a la VRAM
+C 0x42bc a la VRAM
+C 0x42bf A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x42c2 a la VRAM
+C 0x42c5 A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x42c8 a la VRAM
+C 0x42d0 Con doble alto, la fila sale dos veces
+C 0x42d2 A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x42d5 a la VRAM
+C 0x42d8 A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x42db a la VRAM
+C 0x42de A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x42e1 a la VRAM
+C 0x42e4 A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x42e7 a la VRAM
+C 0x42eb letra de doble alto
+C 0x42ee cero?
+C 0x42ef Fila siguiente
+C 0x42f2 copia de R#0
+C 0x42f7 La misma fila otra vez
+C 0x42fc suma A a HL
+C 0x42fe La misma fila otra vez
+C 0x4300 con el
+C 0x4301 NSTWRT
+C 0x4306 A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x4309 a la VRAM
+C 0x430c A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x430f a la VRAM
+C 0x4312 A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x4315 a la VRAM
+C 0x4318 A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x431b a la VRAM
+C 0x431e copia de R#0
+C 0x4325 A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x4328 a la VRAM
+C 0x432b A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x432e a la VRAM
+C 0x4331 A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x4334 a la VRAM
+C 0x4337 A = el byte de VRAM de los dos puntos siguientes del dibujo C
+C 0x433a a la VRAM
+C 0x4340 copia de R#0
+C 0x4345 Ocho filas y a la letra de al lado
+C 0x434a suma A a HL
+C 0x434c Ocho filas y a la letra de al lado
+C 0x434e con el
+C 0x4350 Una fila del dibujo
+C 0x4354 copia de R#0
+C 0x435f suma A a HL
+C 0x4361 sin acarreo
+C 0x4363 con el
+C 0x4366 letra en negativo
+C 0x4369 cero?
+C 0x436a Lo mismo con tinta y fondo cambiados
+C 0x436c copia de R#0
+C 0x4371 En SCREEN 8 cada punto es un byte
+C 0x437f Los dos encendidos, o solo el derecho
+C 0x4381 el color, en los dos puntos del byte
+C 0x4388 el color, en los dos puntos del byte
+C 0x4396 copia de R#0
+C 0x439b El negativo en SCREEN 8
+C 0x43a4 Tinta solo a la izquierda
+C 0x43ab Tinta solo a la derecha
+C 0x43ad el color, en los dos puntos del byte
+C 0x43b0 el nibble alto
+C 0x43b7 el color, en los dos puntos del byte
+C 0x43ba el nibble bajo
+C 0x43c4 el mando 1
+C 0x43ca el mando 2
+C 0x43d0 fila 8 del teclado
+C 0x43d6 guarda los registros
+C 0x43dc Acarreo si el mando A tiene algo pulsado
+C 0x43df Con el tablero normal el mando se repite
+C 0x43e4 Acarreo si el mando A tiene algo pulsado
+C 0x43e7 Con el tablero normal el mando se repite
+C 0x43f0 el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x43f6 lo pulsado la vez anterior
+C 0x4404 lo pulsado la vez anterior
+C 0x4407 lo que se pulsa: 0-3 direcciones, 4 elegir, 5 deshacer; a cero, pulsado
+C 0x440a y los devuelve
+C 0x440e lo pulsado la vez anterior
+C 0x4418 fila 8 del teclado
+C 0x441f Cursor abajo
+C 0x4425 Cursor a la izquierda
+C 0x442b Cursor a la derecha
+C 0x4431 El espacio hace de disparo
+C 0x4437 DEL hace de segundo disparo
+C 0x443d Lo devuelve en A
+C 0x4753 R#C = B, y la copia en RAM que lleva la BIOS
+C 0x477b cambia el signo
+C 0x4791 Espera a que el VDP acabe la orden
+C 0x479a R#C = B, y la copia en RAM que lleva la BIOS
+C 0x479d el puerto de escritura del VDP
+C 0x47b1 cambia el signo
+C 0x47df R#C = B, y la copia en RAM que lleva la BIOS
+C 0x47e2 el puerto de escritura del VDP
+C 0x47f9 cambia el signo
+C 0x4804 cambia el signo
+C 0x482a R#C = B, y la copia en RAM que lleva la BIOS
+C 0x482d lee el estado
+C 0x4832 Mira el bit CE del registro de estado 2
+C 0x4839 R#C = B, y la copia en RAM que lleva la BIOS
+C 0x483c lee el estado
+C 0x4843 al VDP
+C 0x4849 al VDP
+C 0x484d copia de R#0
+C 0x4855 copia de R#8
+C 0x4858 suma A a HL
+C 0x485a sin acarreo
+C 0x485c con el
+C 0x4866 por 4
+C 0x486a suma A a HL
+C 0x486c Escribe Y, X y dibujo
+C 0x486e con el
+C 0x486f NSTWRT
+C 0x4873 a la VRAM
+C 0x4877 a la VRAM
+C 0x487b a la VRAM
+C 0x4883 suma A a HL
+C 0x4885 sin acarreo
+C 0x4887 con el
+C 0x489d BIGFIL
+C 0x48ae por 4
+C 0x48af la VRAM 0x7600
+C 0x48b2 suma A a HL
+C 0x48b4 sin acarreo
+C 0x48b6 con el
+C 0x48b7 NSTWRT
+C 0x48bb a la VRAM
+C 0x48bf a la VRAM
+C 0x48c3 a la VRAM
+C 0x48cd por 16
+C 0x48d2 NSTWRT
+C 0x48db a la VRAM
+C 0x48e3 la VRAM 0x7600
+C 0x48e6 NSTWRT
+C 0x48ed a la VRAM
+C 0x48f4 a la VRAM
+C 0x48f7 a la VRAM
+C 0x4909 el gancho H.TIMI
+C 0x4912 los copia
+C 0x4919 el gancho H.TIMI
+C 0x491c a donde salta H.TIMI
+C 0x4921 la rutina de cada interrupcion: `ret` o `jp`
+C 0x4926 fila 7 del teclado
+C 0x4929 fila 8 del teclado
+C 0x492f el gancho H.TIMI de la BIOS, guardado
+C 0x4932 el gancho H.TIMI
+C 0x4938 los copia
+C 0x493d contador de cuadros
+C 0x4942 contador de cuadros
+C 0x4946 Hasta que el contador llegue
+C 0x494d SCNCNT
+C 0x4958 WRTPSG
+C 0x495d RDPSG
+C 0x4960 el mando 1
+C 0x4965 registro 15
+C 0x4967 WRTPSG
+C 0x496a registro 14
+C 0x496c RDPSG
+C 0x496f el mando 2
+C 0x4974 SNSMAT
+C 0x4977 fila 7 del teclado
+C 0x497c SNSMAT
+C 0x497f fila 8 del teclado
+C 0x4989 Guarda el gancho de la BIOS y pone el del juego
+C 0x498f Pone la RAM en 0x8000, copia alli la puerta y salta con el destino en HL
+C 0x4996 Guarda el gancho de la BIOS y pone el del juego
+C 0x49a2 Llena la pantalla de color 0 y quita los sprites
+C 0x49b2 Quita todos los efectos
+C 0x49b7 la rutina de cada interrupcion: `ret` o `jp`
+C 0x49bd a donde salta
+C 0x49c2 1 mientras se ensena la jugada pensada (nadie lo lee)
+C 0x49c7 el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x49ca cero?
+C 0x49cb Color de los letreros y del cursor
+C 0x49d0 Color de los letreros y del cursor
+C 0x49d5 color de las letras y sus marcas: bit 7 negativo, bit 6 doble alto
+C 0x49d8 color de los letreros; en el banco 7, opcion o cuenta
+C 0x49de 1 juega una persona, 0 demostracion
+C 0x49e5 el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x49eb cero?
+C 0x49ec Enciende la pantalla y sube la paleta poco a poco
+C 0x49f1 donde se dejo el cursor; en el banco 7, lineas del dibujo
+C 0x49f4 Pantalla y sprites a la vista
+C 0x49f7 el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x49fe por 32
+C 0x4a02 suma A a HL
+C 0x4a04 sin acarreo
+C 0x4a06 con el
+C 0x4a07 De negro a la paleta HL en siete pasos
+C 0x4a20 cuadros que quedan de demostracion
+C 0x4a23 1: partida acabada
+C 0x4a27 Partida acabada
+C 0x4a34 Se va al banco 7
+C 0x4a3f Pone la RAM en 0x8000, copia alli la puerta y salta con el destino en HL
+C 0x4a44 cuadros por unidad de tiempo
+C 0x4a47 el nivel, de 0 a 9
+C 0x4a4e suma A a HL
+C 0x4a50 Salta a la rutina del nivel
+C 0x4a52 con el
+C 0x4a53 la direccion de la tabla
+C 0x4ad3 tiempo para no empezar otra pasada
+C 0x4ad6 tiempo para cortar
+C 0x4ada la cifra del nivel
+C 0x4ae2 el bando que mueve en la busqueda
+C 0x4aeb el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x4aee 1: partida acabada
+C 0x4af1 0FFh: se ha deshecho alguna jugada
+C 0x4af7 Pinta las 64 casillas del tablero elegido
+C 0x4b04 que bando lleva el ordenador
+C 0x4b0a centenas y decenas de la jugada
+C 0x4b0f unidades de la jugada
+C 0x4b12 A un `ret`
+C 0x4b18 la ultima jugada del registro
+C 0x4b1b el final del registro
+C 0x4b1f la copia del tablero que se dibuja
+C 0x4b39 Ocho casillas
+C 0x4b3e el tablero de 10 x 12
+C 0x4b73 la casilla del rey blanco
+C 0x4b86 1: relojes en marcha
+C 0x4b89 cero?
+C 0x4b8d cuadros que faltan para la siguiente unidad de tiempo
+C 0x4b91 Vuelve a contar 50 cuadros
+C 0x4b94 cuadros que faltan para un segundo
+C 0x4b98 Un segundo mas en el reloj de quien mueve
+C 0x4b9b Mientras piensa el ordenador
+C 0x4ba1 1 juega una persona, 0 demostracion
+C 0x4ba4 cero?
+C 0x4ba6 cuadros que quedan de demostracion
+C 0x4baa cuadros que quedan de demostracion
+C 0x4bae cuadros por unidad de tiempo
+C 0x4bb1 cuadros que faltan para la siguiente unidad de tiempo
+C 0x4bba 1: partida acabada
+C 0x4bbd cero?
+C 0x4bc5 de quien es el turno: 0 blancas, 80h negras
+C 0x4bd6 Un `ret`
+C 0x4bdb Un `ret`
+C 0x4be5 que bando lleva el ordenador
+C 0x4be8 de quien es el turno: 0 blancas, 80h negras
+C 0x4bed 0 contra el ordenador, 0FFh contra otro jugador
+C 0x4bf2 la jugada escrita en el letrero
+C 0x4bf5 la jugada elegida: origen
+C 0x4bf9 Cada unidad, un paso mas
+C 0x4bfc Hay jugada nueva
+C 0x4bff la jugada elegida: destino
+C 0x4c03 Cada unidad, un paso mas
+C 0x4c05 0FFh: se ve el registro
+C 0x4c08 cero?
+C 0x4c09 Cada unidad, un paso mas
+C 0x4c0e la jugada elegida: origen
+C 0x4c11 la jugada escrita en el letrero
+C 0x4c14 cuadros que faltan para la siguiente unidad de tiempo
+C 0x4c1a tiempo pensado
+C 0x4c1e tiempo pensado
+C 0x4c28 El segundo tiempo corta la busqueda
+C 0x4c2c 1 no empezar otra pasada, 2 cortar
+C 0x4c2f tiempo pensado
+C 0x4c3a la cifra del nivel
+C 0x4c42 1 no empezar otra pasada, 2 cortar
+C 0x4c46 1 juega una persona, 0 demostracion
+C 0x4c49 cero?
+C 0x4c4f fila 7 del teclado
+C 0x4c54 Con el registro de jugadas a la vista solo valen SELECT y F5
+C 0x4c5b 0FFh: se ve el registro
+C 0x4c5e cero?
+C 0x4c5f F5 imprime el registro
+C 0x4c62 fila 8 del teclado
+C 0x4c67 DEL o el segundo disparo
+C 0x4c6e lo que se pulsa: 0-3 direcciones, 4 elegir, 5 deshacer; a cero, pulsado
+C 0x4c73 STOP abandona la partida
+C 0x4c7a fila 7 del teclado
+C 0x4c7f Sin nada mas que mirar
+C 0x4c89 Pone la RAM en 0x8000, copia alli la puerta y salta con el destino en HL
+C 0x4c91 fila 7 del teclado
+C 0x4c9f la ultima jugada del registro
+C 0x4caa cero?
+C 0x4cac la jugada elegida: origen
+C 0x4cbc 0FFh: ninguno
+C 0x4cbe 0FFh: se ha deshecho alguna jugada
+C 0x4cc2 el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x4cc5 1: partida acabada
+C 0x4cce El cursor, sin nada elegido
+C 0x4cd1 Pinta las 64 casillas del tablero elegido
+C 0x4cd8 la ultima jugada del registro
+C 0x4ce5 el registro de jugadas, dos bytes cada una
+C 0x4ce8 la que se repite
+C 0x4cee que bando lleva el ordenador
+C 0x4cf1 de quien es el turno: 0 blancas, 80h negras
+C 0x4cf6 de quien es el turno: 0 blancas, 80h negras
+C 0x4cf9 Tablero inicial, y a repetir
+C 0x4d0f Otro `ret`
+C 0x4d13 de quien es el turno: 0 blancas, 80h negras
+C 0x4d16 La posicion inicial en el tablero de 10 x 12
+C 0x4d1a la ultima jugada del registro
+C 0x4d1d la que se repite
+C 0x4d27 la que se repite
+C 0x4d2e origen: columna y fila en letras
+C 0x4d35 la fila del origen
+C 0x4d3b que bando lleva el ordenador
+C 0x4d40 que bando lleva el ordenador
+C 0x4d43 de quien es el turno: 0 blancas, 80h negras
+C 0x4d46 cambia de bando
+C 0x4d48 de quien es el turno: 0 blancas, 80h negras
+C 0x4d4d Pasa el tablero de 10 x 12 a la copia de 8 x 8 que se dibuja
+C 0x4d51 0FFh: se ve el registro
+C 0x4d56 0FFh: se ve el registro
+C 0x4d5c Sprites y pantalla fuera
+C 0x4d60 ACPAGE: la pagina en que se pinta
+C 0x4d63 DPPAGE: la pagina que se ve
+C 0x4d6a EXTROM
+C 0x4d6d el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x4d74 por 32
+C 0x4d78 suma A a HL
+C 0x4d7a sin acarreo
+C 0x4d7c con el
+C 0x4d82 SETPLT de la SUB-ROM
+C 0x4d89 Pantalla y sprites a la vista
+C 0x4d8c Pinta las 64 casillas del tablero elegido
+C 0x4d8f que bando lleva el ordenador
+C 0x4d92 de quien es el turno: 0 blancas, 80h negras
+C 0x4d95 bit 7: distinto color?
+C 0x4d97 1: partida acabada
+C 0x4d9a cero?
+C 0x4d9c la jugada elegida: origen
+C 0x4d9f cero?
+C 0x4da1 La mejor jugada, al letrero
+C 0x4da4 la jugada elegida: origen
+C 0x4dab Sprites y pantalla fuera
+C 0x4dae color de los letreros; en el banco 7, opcion o cuenta
+C 0x4db1 color de las letras y sus marcas: bit 7 negativo, bit 6 doble alto
+C 0x4db6 ACPAGE: la pagina en que se pinta
+C 0x4db9 DPPAGE: la pagina que se ve
+C 0x4dc0 EXTROM
+C 0x4dcc EXTROM
+C 0x4dcf Llena la pantalla de color 0 y quita los sprites
+C 0x4dd5 0x0100 bytes
+C 0x4dd8 con 0x11
+C 0x4dda BIGFIL
+C 0x4de0 0x0100 bytes
+C 0x4de3 con 0x11
+C 0x4de5 BIGFIL
+C 0x4deb Escribe en la VRAM el texto HL
+C 0x4df1 Escribe en la VRAM el texto HL
+C 0x4df7 Pantalla y sprites a la vista
+C 0x4dfd 0FFh: se ha deshecho alguna jugada
+C 0x4e00 cero?
+C 0x4e06 Escribe en la VRAM el texto HL
+C 0x4e09 la ultima jugada del registro
+C 0x4e0e la que se repite
+C 0x4e11 posicion del numero de jugada
+C 0x4e1a los copia
+C 0x4e1f de quien es el turno: 0 blancas, 80h negras
+C 0x4e25 cero?
+C 0x4e2e donde se escribe la jugada
+C 0x4e31 la que se repite
+C 0x4e36 la que se repite
+C 0x4e40 Devuelve el letrero de jugada
+C 0x4e46 donde se escribe la jugada
+C 0x4e4c 79h mientras se repite la partida; bando en el registro
+C 0x4e51 79h mientras se repite la partida; bando en el registro
+C 0x4e54 Sube una fila
+C 0x4e5d posicion del numero de jugada
+C 0x4e60 posicion del numero de jugada
+C 0x4e70 donde se escribe la jugada
+C 0x4e7d sitio de paso
+C 0x4e80 posicion del numero de jugada
+C 0x4e86 los copia
+C 0x4ecc 1: partida acabada
+C 0x4ecf cero?
+C 0x4ed0 Partida acabada
+C 0x4ed3 el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x4edf Pinta las 64 casillas del tablero elegido
+C 0x4ee2 que bando lleva el ordenador
+C 0x4ee5 80h: tablero del reves
+C 0x4ee9 Primero por el otro bando
+C 0x4eec bando de la jugada ilegal
+C 0x4ef1 que bando lleva el ordenador
+C 0x4ef6 que bando lleva el ordenador
+C 0x4efc 1 juega una persona, 0 demostracion
+C 0x4eff cero?
+C 0x4f00 Y despues con su bando
+C 0x4f06 que bando lleva el ordenador
+C 0x4f09 cambia de bando
+C 0x4f0b que bando lleva el ordenador
+C 0x4f0e bando de la jugada ilegal
+C 0x4f11 cero?
+C 0x4f13 El ordenador piensa y mueve
+C 0x4f16 80h: tablero del reves
+C 0x4f1b 80h: tablero del reves
+C 0x4f21 el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x4f27 cero?
+C 0x4f2d donde se dejo el cursor; en el banco 7, lineas del dibujo
+C 0x4f30 Posicion inicial, relojes parados y jugada 1
+C 0x4f34 el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x4f37 el final del registro
+C 0x4f3a la ultima jugada del registro
+C 0x4f44 la ultima jugada del registro
+C 0x4f4b origen: columna y fila en letras
+C 0x4f53 la fila del origen
+C 0x4f63 1: partida acabada
+C 0x4f66 Partida acabada
+C 0x4f69 que bando lleva el ordenador
+C 0x4f6c cambia de bando
+C 0x4f6e que bando lleva el ordenador
+C 0x4f71 de quien es el turno: 0 blancas, 80h negras
+C 0x4f74 cambia de bando
+C 0x4f76 de quien es el turno: 0 blancas, 80h negras
+C 0x4f79 Una jugada mas, en letras y en numero
+C 0x4f7c Pinta las 64 casillas del tablero elegido
+C 0x4f7f 79h mientras se repite la partida; bando en el registro
+C 0x4f82 cero?
+C 0x4f84 El cursor, sin nada elegido
+C 0x4f89 79h mientras se repite la partida; bando en el registro
+C 0x4f8c el final del registro
+C 0x4f97 el registro de jugadas, dos bytes cada una
+C 0x4fa0 Z si se pulsa espacio o el disparo de cualquiera de los dos mandos
+C 0x4fa4 Se acabo el registro
+C 0x4fad Se acabo el registro
+C 0x4fb4 150 vueltas entre jugada y jugada
+C 0x4fb7 79h mientras se repite la partida; bando en el registro
+C 0x4fba El cursor, sin nada elegido
+C 0x4fbd Otro `ret`
+C 0x4fc5 la copia del tablero que se dibuja
+C 0x4fc9 0FFh?
+C 0x4fd4 Pinta las 64 casillas del tablero elegido
+C 0x4fe2 origen: columna y fila en letras
+C 0x4fe8 la fila del origen
+C 0x4feb la copia del tablero que se dibuja
+C 0x4ff4 los copia
+C 0x4ffa cero?
+C 0x4ffe la ultima jugada del registro
+C 0x5006 la ultima jugada del registro
+C 0x5009 La mete en el registro
+C 0x5010 la ultima jugada del registro
+C 0x5025 de quien es el turno: 0 blancas, 80h negras
+C 0x502a de quien es el turno: 0 blancas, 80h negras
+C 0x5033 1: partida acabada
+C 0x5036 cero?
+C 0x5047 origen, en casilla
+C 0x5054 El sonido de jugada ilegal y el tablero otra vez
+C 0x5057 destino, en casilla
+C 0x505d 1: partida acabada
+C 0x5060 cero?
+C 0x5061 Partida acabada
+C 0x5067 0 contra el ordenador, 0FFh contra otro jugador
+C 0x506a cero?
+C 0x5072 bando de la jugada ilegal
+C 0x5078 la jugada escrita en el letrero
+C 0x507b tiempo pensado
+C 0x5091 Quita todos los efectos
+C 0x5094 la jugada elegida: origen
+C 0x5097 origen, en casilla
+C 0x509e origen: columna y fila en letras
+C 0x50a3 el signo del jaque o el guion
+C 0x50a6 la jugada elegida: destino
+C 0x50a9 destino, en casilla
+C 0x50b0 destino: columna y fila en letras
+C 0x50b4 Hace la jugada DBDE-DBDF si es legal, la apunta y la dibuja
+C 0x50b8 el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x50bd de quien es el turno: 0 blancas, 80h negras
+C 0x50c0 cero?
+C 0x50c1 El sonido de jugada ilegal y el tablero otra vez
+C 0x50c3 bando de la jugada ilegal
+C 0x50c6 su copia
+C 0x50c9 Quita todos los efectos
+C 0x50cc Jugada ilegal o casilla equivocada
+C 0x50cf Pinta las 64 casillas del tablero elegido
+C 0x50d2 El cursor, sin nada elegido
+C 0x50d5 unidades de la jugada
+C 0x50de Y en C5E4, el de la maquina
+C 0x50e5 el numero de jugada
+C 0x50ea unidades de la jugada
+C 0x50f7 Cambia el tablero que se ve por la copia dada la vuelta. Nadie la llama
+C 0x50fa la copia del tablero que se dibuja
+C 0x50fd sitio de paso
+C 0x5109 Casilla a casilla
+C 0x510c Pinta las 64 casillas del tablero elegido
+C 0x510f la jugada que se mira
+C 0x5114 1: partida acabada
+C 0x5117 de quien es el turno: 0 blancas, 80h negras
+C 0x5123 cero?
+C 0x512a la lista de esta profundidad
+C 0x5130 el sitio libre
+C 0x5136 sitio para las jugadas de mirar el final
+C 0x513a la jugada que se mira
+C 0x5144 cero?
+C 0x514a la jugada que se mira
+C 0x5151 enlace, alto
+C 0x5156 Sin jugadas legales
+C 0x515d Deshace la jugada C61A
+C 0x5161 la jugada que se mira
+C 0x5165 Deja el banco 1
+C 0x516f la ultima jugada del registro
+C 0x5175 1: jaque
+C 0x5179 Tablas por ahogado
+C 0x5181 color de los letreros; en el banco 7, opcion o cuenta
+C 0x5184 color de las letras y sus marcas: bit 7 negativo, bit 6 doble alto
+C 0x518a Escribe en la VRAM el texto HL
+C 0x518d Deja en C00C el mando del jugador
+C 0x5190 lo que se pulsa: 0-3 direcciones, 4 elegir, 5 deshacer; a cero, pulsado
+C 0x5195 Espera al disparo
+C 0x51a1 donde se escribe la jugada
+C 0x51a4 los puertos del VDP, segun la BIOS
+C 0x51a8 donde va el signo
+C 0x51ab la ultima jugada del registro
+C 0x51b6 Pinta las 64 casillas del tablero elegido
+C 0x51bc 1: jaque
+C 0x51bf cero?
+C 0x51c5 Pone la RAM en 0x8000, copia alli la puerta y salta con el destino en HL
+C 0x51d5 el signo
+C 0x51db origen: columna y fila en letras
+C 0x51e7 el signo del jaque o el guion
+C 0x51ed destino: columna y fila en letras
+C 0x51f0 donde se escribe la jugada
+C 0x51f7 origen: columna y fila en letras
+C 0x5201 Una letra de DE
+C 0x5204 Una letra de DE
+C 0x520b Pinta la letra A en la direccion HL de la VRAM y deja HL en la siguiente
+C 0x520e Una letra de DE
+C 0x5213 Pinta la letra A en la direccion HL de la VRAM y deja HL en la siguiente
+C 0x5216 el bando que mueve en la busqueda
+C 0x521c cero?
+C 0x521d Mira su casilla
+C 0x5224 casilla que se mira
+C 0x5228 lo que hay en esa casilla
+C 0x522e solo la pieza, sin color ni marcas
+C 0x5230 tipo de pieza
+C 0x5237 la jugada que se mira
+C 0x523e la lista de esta profundidad
+C 0x5241 de quien es el turno: 0 blancas, 80h negras
+C 0x5244 el bando que mueve en la busqueda
+C 0x5247 sitio para las jugadas de comprobar
+C 0x524a el sitio libre
+C 0x5250 sitio para las jugadas de comprobar
+C 0x5254 origen: columna y fila en letras
+C 0x525a La siguiente de la lista
+C 0x525c la fila del origen
+C 0x5264 enlace con la siguiente
+C 0x5267 enlace, alto
+C 0x5273 la jugada que se mira
+C 0x527a A = 1 si el rey del bando C5DE esta atacado
+C 0x527d cero?
+C 0x5281 la jugada que se mira
+C 0x5284 la ultima jugada
+C 0x528a los copia
+C 0x528c la ultima jugada
+C 0x528f la jugada que se mira
+C 0x5296 cero?
+C 0x529c origen: columna y fila en letras
+C 0x52a0 Prueba la rama siguiente
+C 0x52a7 la fila del origen
+C 0x52ab Prueba la rama siguiente
+C 0x52af Fuera del libro
+C 0x52b4 Baja a la respuesta
+C 0x52ba por donde va el libro
+C 0x52bf por donde va el libro
+C 0x52c4 Salta a la rama hermana
+C 0x52c9 por donde va el libro
+C 0x52d0 la direccion de la tabla
+C 0x52d7 por donde va el libro
+C 0x52da Sigue la jugada por un arbol de aperturas. No llega a correr
+C 0x52dd Deshace la jugada C61A
+C 0x52e3 la jugada que se mira
+C 0x52ea la jugada que se mira
+C 0x52ee Pasa el tablero de 10 x 12 a la copia de 8 x 8 que se dibuja
+C 0x52fd el sitio siguiente
+C 0x52ff origen
+C 0x5302 destino
+C 0x5307 Torre desde la columna h
+C 0x530e La de las negras
+C 0x5316 4
+C 0x5323 A = 1 si el rey del bando C5DE esta atacado
+C 0x5329 el sitio libre
+C 0x532d la lista de esta profundidad
+C 0x5336 la lista de esta profundidad
+C 0x533e casilla de origen
+C 0x5341 casilla de origen
+C 0x5348 cero?
+C 0x534d Hasta h8, la casilla 98
+C 0x534f la pieza que se mira
+C 0x5352 el bando que mueve en la busqueda
+C 0x5356 bit 7: negra?
+C 0x535b casilla de origen
+C 0x5361 Mira las 78 casillas de a1 a h8, con los bordes
+C 0x5365 la jugada que se mira
+C 0x5375 casilla de origen
+C 0x537e Peon
+C 0x5381 solo la pieza, sin color ni marcas
+C 0x5385 Si enroca, el rey queda marcado con el bit 4
+C 0x5387 casilla de destino
+C 0x538d lo que hay en esa casilla
+C 0x5396 La otra mitad
+C 0x539b La pone en el destino y vacia el origen
+C 0x53a3 casilla de destino
+C 0x53a7 La pone en el destino y vacia el origen
+C 0x53aa la casilla del rey blanco
+C 0x53af Apunta la casilla nueva del rey
+C 0x53b3 Apunta la casilla nueva del rey
+C 0x53b6 la jugada que se mira
+C 0x53bd Mueve una pieza
+C 0x53c0 la jugada que se mira
+C 0x53d0 casilla de destino
+C 0x53d4 lo que hay en esa casilla
+C 0x53d9 La dama vuelve a ser peon
+C 0x53dc solo la pieza, sin color ni marcas
+C 0x53e0 Si habia enrocado, le quita la marca
+C 0x53e4 Quita la marca de movida
+C 0x53e6 casilla de origen
+C 0x53ea lo que hay en esa casilla
+C 0x53f0 lo que hay en esa casilla
+C 0x53f5 La otra mitad
+C 0x53fa Si era su primera jugada, vuelve a estar sin mover
+C 0x53ff La pieza a su sitio y, en el destino, lo comido
+C 0x5407 casilla de origen
+C 0x540b Si era su primera jugada, vuelve a estar sin mover
+C 0x540e la casilla del rey blanco
+C 0x5413 La casilla del rey, la de antes
+C 0x5417 La casilla del rey, la de antes
+C 0x541a la jugada que se mira
+C 0x5421 Devuelve una pieza a su origen
+C 0x5428 por que direccion va
+C 0x542b por que direccion va
+C 0x5434 casilla que se mira
+C 0x5437 casilla de destino
+C 0x5440 Contraria
+C 0x5444 Propia
+C 0x5447 La direccion siguiente
+C 0x544c Un paso mas
+C 0x5457 La direccion siguiente
+C 0x545b Puede esa pieza llegar por esta direccion?
+C 0x5460 La direccion siguiente
+C 0x5464 tipo de la otra
+C 0x546b De salto, el caballo
+C 0x5470 El rey, solo a un paso
+C 0x5477 el nibble bajo
+C 0x547b Por la diagonal, el alfil y el peon
+C 0x5480 Llega
+C 0x5485 Por la recta, la torre
+C 0x548a Llega
+C 0x548d el nibble bajo
+C 0x5491 La direccion siguiente
+C 0x5494 La direccion siguiente
+C 0x5496 lo que hay en la otra casilla
+C 0x549b Y el negro, desde arriba
+C 0x54a0 La direccion siguiente
+C 0x54a7 La direccion siguiente
+C 0x54ae La direccion siguiente
+C 0x54b5 La direccion siguiente
+C 0x54b9 Si es propia, mira que hay detras
+C 0x54bd Devuelve A
+C 0x54c0 tipo de la otra
+C 0x54c5 La direccion siguiente
+C 0x54ca La direccion siguiente
+C 0x54cd Un paso mas
+C 0x54d5 Busca sus direcciones
+C 0x54d8 solo la pieza, sin color ni marcas
+C 0x54da tipo de pieza
+C 0x54dd tipo de pieza
+C 0x54e7 por que direccion va
+C 0x54ea por que direccion va
+C 0x54f4 casilla de destino
+C 0x54f7 Suma C al destino C604 y dice que hay
+C 0x54fc La direccion siguiente
+C 0x5500 tipo de pieza
+C 0x5505 Los peones
+C 0x550d tipo de pieza
+C 0x5512 La direccion siguiente
+C 0x5516 Un paso en esa direccion
+C 0x551c tipo de pieza
+C 0x5521 Los dos enroques del rey
+C 0x5528 Comer
+C 0x552f casilla de destino
+C 0x5534 Bit 5
+C 0x5538 Si no se ha movido, tambien dos casillas
+C 0x553a lo que hay en la otra casilla
+C 0x5545 la pieza que se mira
+C 0x554c La direccion siguiente
+C 0x5550 La direccion siguiente
+C 0x5552 Anade una jugada a la lista
+C 0x5555 La direccion siguiente
+C 0x555b casilla de destino
+C 0x5560 Come y corona
+C 0x5564 Apunta la jugada
+C 0x5566 lo que hay en la otra casilla
+C 0x556d Apunta la captura al paso, si la ultima jugada fue un peon que dio dos pasos al lado
+C 0x5570 La direccion siguiente
+C 0x5573 casilla de origen
+C 0x5576 la pieza que se mira
+C 0x557b Solo desde la quinta fila
+C 0x558e destino
+C 0x5594 otra casilla
+C 0x5598 lo que hay en esa casilla
+C 0x559b el peon comido al paso
+C 0x559e solo la pieza, sin color ni marcas
+C 0x55a3 otra casilla
+C 0x55a6 casilla de destino
+C 0x55aa Justo detras del destino
+C 0x55ad cambia el signo
+C 0x55b2 lo que hay en la otra casilla
+C 0x55ba casilla de origen
+C 0x55bd casilla que se mira
+C 0x55c0 otra casilla
+C 0x55c3 casilla de origen
+C 0x55c6 casilla de destino
+C 0x55c9 el peon comido al paso
+C 0x55cc lo que hay en la otra casilla
+C 0x55d2 casilla que se mira
+C 0x55d5 casilla de origen
+C 0x55d8 el ultimo enlace
+C 0x55df el ultimo enlace
+C 0x55e8 casilla de destino
+C 0x55ee casilla de destino
+C 0x55f2 lo que hay en esa casilla
+C 0x55fe tipo de la otra
+C 0x5602 lo que hay en la otra casilla
+C 0x5605 la pieza que se mira
+C 0x5609 bit 7: negra?
+C 0x5616 la pieza que se mira
+C 0x561f cero?
+C 0x5624 casilla de origen
+C 0x5629 casilla que se mira
+C 0x562c casilla que se mira
+C 0x5630 lo que hay en esa casilla
+C 0x5637 Y despues el largo
+C 0x563c casilla que se mira
+C 0x5640 lo que hay en esa casilla
+C 0x5644 Y despues el largo
+C 0x5646 casilla que se mira
+C 0x564b Acerca la casilla al rey
+C 0x564f Acerca la casilla al rey
+C 0x5654 cero?
+C 0x5655 Y despues el largo
+C 0x5657 casilla que se mira
+C 0x565b casilla que se mira
+C 0x565e casilla de origen
+C 0x5662 Todas las casillas entre los dos, vacias y sin atacar
+C 0x5666 casilla de destino
+C 0x5669 lo que hay en la otra casilla
+C 0x5671 casilla de origen
+C 0x567b lo que hay en la otra casilla
+C 0x5681 La segunda mitad no cuenta como jugada
+C 0x5684 casilla que se mira
+C 0x5687 casilla de origen
+C 0x5691 Prueba un enroque
+C 0x56a0 el ultimo enlace
+C 0x56aa la pieza que se mira
+C 0x56af Los seis bytes
+C 0x56b1 lo que hay en la otra casilla
+C 0x56cf el sitio libre
+C 0x56e1 D = D / E y A = resto
+C 0x56f5 No cabe
+C 0x5705 Fuera del tablero
+C 0x5708 la fila
+C 0x570d Fuera del tablero
+C 0x5711 por 10
+C 0x5713 A = D x E, en ocho bits
+C 0x571b Fuera del tablero
+C 0x5720 Fuera del tablero
+C 0x572e El siguiente
+C 0x5767 la paleta que se ve; en el banco 7, direccion de paso
+C 0x5770 al nibble alto
+C 0x5779 el nibble bajo
+C 0x577c Sube el rojo
+C 0x5782 el nibble alto
+C 0x5785 el paso del fundido
+C 0x578a Sube el verde
+C 0x5798 Lo manda al VDP
+C 0x57a1 rojo y azul del color
+C 0x57a9 EXTROM
+C 0x57b4 BC es cero?
+C 0x57b5 Espera entre color y color
+C 0x57be Sube el azul si le toca ya
+C 0x57c3 Los 16 colores, un paso cada uno
+C 0x57c7 la paleta que se ve; en el banco 7, direccion de paso
+C 0x57cd los copia
+C 0x57d0 la paleta que se ve; en el banco 7, direccion de paso
+C 0x57d9 el nibble bajo
+C 0x57db cero?
+C 0x57dc Rojo
+C 0x57e2 el nibble alto
+C 0x57e4 cero?
+C 0x57e5 Verde
+C 0x57ec rojo y azul del color
+C 0x57f1 cero?
+C 0x57f2 Lo manda al VDP
+C 0x57f8 rojo y azul del color
+C 0x57fc SETPLT de la SUB-ROM
+C 0x5800 EXTROM
+C 0x580a BC es cero?
+C 0x580b Espera
+C 0x5813 Azul
+C 0x5817 Un paso
+C 0x588d los copia
+C 0x5894 Devuelve el gancho de la BIOS
+C 0x589f 0FFh: se ve el registro
+C 0x58a2 cero?
+C 0x58ab color de los letreros; en el banco 7, opcion o cuenta
+C 0x58af sprite 1
+C 0x58b7 dibujo 40
+C 0x58b9 color de los letreros; en el banco 7, opcion o cuenta
+C 0x58bd sprite 2
+C 0x58c2 Y, X = 100, 228
+C 0x58c5 dibujo 44
+C 0x58c7 color de los letreros; en el banco 7, opcion o cuenta
+C 0x58cb sprite 3
+C 0x58d3 cero?
+C 0x58d6 Y, X = 120, 228
+C 0x58d9 dibujo 56
+C 0x58db color de los letreros; en el banco 7, opcion o cuenta
+C 0x58df sprite 4
+C 0x58e4 Y, X = 140, 228
+C 0x58e7 dibujo 52
+C 0x58e9 color de los letreros; en el banco 7, opcion o cuenta
+C 0x58ed sprite 5
+C 0x58f2 Y, X = 160, 228
+C 0x58f5 dibujo 64
+C 0x58f7 color de los letreros; en el banco 7, opcion o cuenta
+C 0x58fb sprite 6
+C 0x5906 la ultima opcion
+C 0x5909 el nivel, de 0 a 9
+C 0x5916 Escribe en la VRAM el texto HL
+C 0x5919 fila 7 del teclado
+C 0x591c bit 6: casilla oscura?
+C 0x591e Espera a que se suelte SELECT
+C 0x5922 Espera a la interrupcion siguiente
+C 0x5925 fila 7 del teclado
+C 0x5928 bit 6: casilla oscura?
+C 0x592d el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x5936 Deja en C00C el mando del jugador
+C 0x593a el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x593d lo que se pulsa: 0-3 direcciones, 4 elegir, 5 deshacer; a cero, pulsado
+C 0x5942 A la rutina de cada opcion
+C 0x5946 Una mas abajo
+C 0x594a Mueve el dedo con arriba y abajo
+C 0x594c la opcion del menu
+C 0x594f cero?
+C 0x5950 De la primera a la ultima
+C 0x5955 la ultima opcion
+C 0x595d la opcion del menu
+C 0x5961 la ultima opcion
+C 0x5966 De la ultima a la primera
+C 0x5969 la opcion del menu
+C 0x596c la opcion del menu
+C 0x596f dos bytes por entrada
+C 0x5974 por 10
+C 0x597a color de los letreros; en el banco 7, opcion o cuenta
+C 0x5982 Sprite A en Y = D, X = E, con el dibujo B y el color C
+C 0x598a Escribe en la VRAM el texto HL
+C 0x5990 la opcion del menu
+C 0x5993 cero?
+C 0x59aa Pone la RAM en 0x8000, copia alli la puerta y salta con el destino en HL
+C 0x59ad «»
+C 0x59b0 Escribe en la VRAM el texto HL
+C 0x59b3 Y = 0D8h en el primero
+C 0x59b6 fila 7 del teclado
+C 0x59b9 bit 6: casilla oscura?
+C 0x59bb Espera a que se suelte SELECT
+C 0x59e1 Manda a la impresora hasta un cero
+C 0x59e7 Manda a la impresora hasta un cero
+C 0x59f3 ESC S0512
+C 0x59f9 ESC S0512
+C 0x59fe Manda a la impresora hasta un cero
+C 0x5a04 Manda a la impresora hasta un cero
+C 0x5a13 Cuatro lineas de dos puntos
+C 0x5a19 Manda a la impresora hasta un cero
+C 0x5a22 Una tira de cuatro lineas
+C 0x5a28 Manda a la impresora hasta un cero
+C 0x5a31 los cuatro bytes que se imprimen
+C 0x5a3d NSETRD
+C 0x5a46 NSETRD
+C 0x5a4f NSETRD
+C 0x5a5b Dos columnas
+C 0x5a5e Una columna de ocho agujas
+C 0x5a61 los cuatro bytes que se imprimen
+C 0x5a6e Siguiente linea
+C 0x5a92 cero?
+C 0x5cd0 a la VRAM 0x7800
+C 0x5cd3 desde 0x5CF3
+C 0x5cdf NSTWRT
+C 0x5ce7 a la VRAM
+C 0x5cec BC es cero?
+C 0x5ced Todos de color 7
+C 0x5cef Y = 0D8h en el primero
+C 0x5f13 el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x5f16 cero?
+C 0x5f28 ancho del dibujo en bytes; en 6AC0, alto
+C 0x5f2d alto del dibujo; fila; en 6AC0, ancho
+C 0x5f33 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x5f41 suma A a HL
+C 0x5f43 La esquina y el borde de arriba
+C 0x5f45 con el
+C 0x5f47 Las juntas entre casillas, columna a columna
+C 0x5f4b ancho del dibujo en bytes; en 6AC0, alto
+C 0x5f50 alto del dibujo; fila; en 6AC0, ancho
+C 0x5f53 a la VRAM 0x0813
+C 0x5f59 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x5f5e a la VRAM 0x081B
+C 0x5f63 el dibujo 0xDEC0
+C 0x5f66 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x5f6c suma A a HL
+C 0x5f6e El siguiente
+C 0x5f70 con el
+C 0x5f74 donde se pinta, en la VRAM
+C 0x5f77 a la VRAM 0x0861
+C 0x5f7d Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x5f80 donde se pinta, en la VRAM
+C 0x5f87 donde se pinta, en la VRAM
+C 0x5f99 Lado izquierdo
+C 0x5f9e Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x5fa1 donde se pinta, en la VRAM
+C 0x5fac Lado derecho
+C 0x5fae el dibujo 0xDF80
+C 0x5fb1 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x5fba donde se pinta, en la VRAM
+C 0x5fbe donde se pinta, en la VRAM
+C 0x5fc4 Los lados
+C 0x5fc6 a la VRAM 0x5B8F
+C 0x5fcc Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x5fcf a la VRAM 0x5B97
+C 0x5fd6 el dibujo 0xDE40
+C 0x5fd9 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x5fdf suma A a HL
+C 0x5fe1 El siguiente
+C 0x5fe3 con el
+C 0x5fe7 a la VRAM 0x5BE3
+C 0x5fed Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x5ff0 Deja el banco 1
+C 0x5ff6 ancho del dibujo en bytes; en 6AC0, alto
+C 0x5ffb alto del dibujo; fila; en 6AC0, ancho
+C 0x5ffe a la VRAM 0x0792
+C 0x6004 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x6007 a la VRAM 0x0797
+C 0x6012 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x601a suma A a HL
+C 0x601c El siguiente
+C 0x601e con el
+C 0x6025 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x602b suma A a HL
+C 0x602d Y seis tramos mas
+C 0x602f con el
+C 0x6030 el dibujo 0xAD00
+C 0x6038 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x6040 suma A a HL
+C 0x6042 El siguiente
+C 0x6044 con el
+C 0x604a a la VRAM 0x07E1
+C 0x604d Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x605e donde se pinta, en la VRAM
+C 0x6062 donde se pinta, en la VRAM
+C 0x6065 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x6068 donde se pinta, en la VRAM
+C 0x606c donde se pinta, en la VRAM
+C 0x6072 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x6078 el sitio siguiente
+C 0x607f a la VRAM 0x5792
+C 0x6085 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x6088 a la VRAM 0x579A
+C 0x6093 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x609a suma A a HL
+C 0x609c El siguiente
+C 0x609e con el
+C 0x60a6 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x60ac suma A a HL
+C 0x60ae Y tres mas
+C 0x60b0 con el
+C 0x60b1 el dibujo 0xB080
+C 0x60b9 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x60c0 suma A a HL
+C 0x60c2 El siguiente
+C 0x60c4 con el
+C 0x60c8 a la VRAM 0x57E1
+C 0x60ce Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x60de de la VRAM
+C 0x60e7 NSTWRT
+C 0x60eb a la VRAM
+C 0x60f6 suma A a HL
+C 0x60f8 La siguiente
+C 0x60fa con el
+C 0x60fc Las rayas verticales, de color 13 en el punto derecho
+C 0x60fe la VRAM 0x0B16
+C 0x6105 NSTWRT
+C 0x610a a la VRAM
+C 0x6114 Las horizontales
+C 0x6116 Deja el banco 1
+C 0x6129 NSTWRT
+C 0x612e a la VRAM
+C 0x6135 suma A a HL
+C 0x6137 sin acarreo
+C 0x6139 con el
+C 0x613b Una linea
+C 0x613e el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x6145 La columna
+C 0x6149 la X del marco
+C 0x6150 Fuera del tablero
+C 0x6156 D = D / E y A = resto
+C 0x615a la pieza que hay en el destino
+C 0x615e la Y del marco
+C 0x6164 Fuera del tablero
+C 0x6169 D = D / E y A = resto
+C 0x6170 la pieza que hay en el destino
+C 0x6174 80h: tablero del reves
+C 0x6178 A letras
+C 0x6195 0FFh: ninguno
+C 0x61a0 por 20
+C 0x61aa por 20
+C 0x61b0 lo que se pulsa: 0-3 direcciones, 4 elegir, 5 deshacer; a cero, pulsado
+C 0x61b8 Disparo
+C 0x61bd Dos hacia arriba
+C 0x61c2 Dos hacia abajo
+C 0x61c7 Dos a la izquierda
+C 0x61cc Dos puntos a la derecha
+C 0x61d1 0FFh: ninguno
+C 0x61e6 0FFh: se ve el registro
+C 0x61e9 cero?
+C 0x61ef Escribe en la VRAM el texto HL
+C 0x61f5 Escribe en la VRAM el texto HL
+C 0x61f8 1 juega una persona, 0 demostracion
+C 0x61fb cero?
+C 0x61ff el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x6202 cero?
+C 0x6207 el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x620a cero?
+C 0x620e Deja en C00C el mando del jugador
+C 0x6211 lo que se pulsa: 0-3 direcciones, 4 elegir, 5 deshacer; a cero, pulsado
+C 0x6218 Mueve el marco o elige
+C 0x621d el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x6220 cero?
+C 0x6221 Disparo
+C 0x6224 Deja en C00C el mando del jugador
+C 0x6227 lo que se pulsa: 0-3 direcciones, 4 elegir, 5 deshacer; a cero, pulsado
+C 0x622e Mueve el cursor de casilla o elige
+C 0x6233 Cuanto se mueve el marco
+C 0x6236 cero?
+C 0x623a la X del marco
+C 0x6241 la Y del marco
+C 0x624b lo que se pulsa: 0-3 direcciones, 4 elegir, 5 deshacer; a cero, pulsado
+C 0x626d el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x6272 De 1 a 8
+C 0x6278 el nibble alto
+C 0x628b la fila del origen
+C 0x628e el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x6293 De 1 a 8
+C 0x6295 la fila del destino
+C 0x6299 el nibble alto
+C 0x629f solo la pieza, sin color ni marcas
+C 0x62a4 Pinta el cursor del tablero que toque
+C 0x62a7 la VRAM 0x7600
+C 0x62aa NSTWRT
+C 0x62af a la VRAM
+C 0x62b6 Sprite A en Y = D, X = E, con el dibujo B y el color C
+C 0x62bd Aparta los sprites del A al 15
+C 0x62c5 1: partida acabada
+C 0x62c8 cero?
+C 0x62cc el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x62cf cero?
+C 0x62d0 En el tablero NORMAL
+C 0x62d2 Lo mismo en BATTLE y RPG
+C 0x62d5 el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x62d8 cero?
+C 0x62db Y = 0D8h en el primero
+C 0x62e1 de quien es el turno: 0 blancas, 80h negras
+C 0x62e4 cero?
+C 0x62e5 Saca el marco
+C 0x62e7 donde se dejo el cursor; en el banco 7, lineas del dibujo
+C 0x62ea la X del marco
+C 0x62ef el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x62f2 Pinta el cursor del tablero que toque
+C 0x62fc cero?
+C 0x6303 el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x6306 origen: columna y fila en letras
+C 0x630f la X del marco
+C 0x6313 origen: columna y fila en letras
+C 0x6317 Lo mismo, contando si el tablero esta del reves
+C 0x631d la pieza que hay en el destino
+C 0x6320 solo la pieza, sin color ni marcas
+C 0x6322 cero?
+C 0x6325 la pieza que hay en el destino
+C 0x632a de quien es el turno: 0 blancas, 80h negras
+C 0x632e Pinta el cursor del tablero que toque
+C 0x6333 el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x6336 Quita todos los efectos
+C 0x6339 Jugada ilegal o casilla equivocada
+C 0x633d la X del marco
+C 0x6345 Que casilla hay debajo del marco
+C 0x6348 cero?
+C 0x634a destino: columna y fila en letras
+C 0x634f el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x6352 Y = 0D8h en el primero
+C 0x6358 el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x635b cero?
+C 0x635c Coge la pieza de la casilla
+C 0x635e Y = 0D8h en el primero
+C 0x6361 donde se dejo el cursor; en el banco 7, lineas del dibujo
+C 0x6364 de quien es el turno: 0 blancas, 80h negras
+C 0x6367 cero?
+C 0x6368 Saca el cursor
+C 0x636a donde se dejo el cursor; en el banco 7, lineas del dibujo
+C 0x636d origen: columna y fila en letras
+C 0x6372 el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x6375 Pinta el cursor del tablero que toque
+C 0x637a Y la suelta
+C 0x637e el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x6381 origen: columna y fila en letras
+C 0x6385 destino: columna y fila en letras
+C 0x638b el signo del jaque o el guion
+C 0x638e D = fila y E = columna en letras
+C 0x6394 la pieza que hay en el destino
+C 0x6397 solo la pieza, sin color ni marcas
+C 0x6399 cero?
+C 0x639c la pieza que hay en el destino
+C 0x63a1 de quien es el turno: 0 blancas, 80h negras
+C 0x63a5 Pinta el cursor del tablero que toque
+C 0x63a8 Casilla vacia o pieza contraria
+C 0x63ab destino: columna y fila en letras
+C 0x63af donde se dejo el cursor; en el banco 7, lineas del dibujo
+C 0x63b7 la VRAM 0x7600
+C 0x63ba NSTWRT
+C 0x63bf a la VRAM
+C 0x63c5 0FFh: se ve el registro
+C 0x63c8 cero?
+C 0x63cc el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x63cf cero?
+C 0x63da de donde sale la pieza, en letras; en el banco 7, contador
+C 0x63de D = fila y E = columna en letras
+C 0x63e1 A = la pieza de la fila B y la columna C
+C 0x63e7 destino: columna y fila en letras
+C 0x63eb D = fila y E = columna en letras
+C 0x63ef alto del dibujo; fila; en 6AC0, ancho
+C 0x63f5 donde se pinta, en la VRAM
+C 0x63f8 A = la pieza de la fila B y la columna C
+C 0x63fe donde se pinta, en la VRAM
+C 0x6408 la pieza que hay en el destino
+C 0x640b solo la pieza, sin color ni marcas
+C 0x640d cero?
+C 0x6412 dos bytes por entrada
+C 0x6416 suma A a HL
+C 0x6418 Los de su color
+C 0x641a con el
+C 0x641b la pieza que hay en el destino
+C 0x641e bit 7: negra?
+C 0x6420 Y los de sus pies
+C 0x6424 suma A a HL
+C 0x6426 Y los de sus pies
+C 0x6428 con el
+C 0x6429 la pieza que hay en el destino
+C 0x642c solo la pieza, sin color ni marcas
+C 0x643a la direccion de la tabla
+C 0x644c donde se pinta, en la VRAM
+C 0x6451 ancho del dibujo en bytes; en 6AC0, alto
+C 0x6456 alto del dibujo; fila; en 6AC0, ancho
+C 0x645d la direccion de la tabla
+C 0x6462 los pies en la VRAM, o la lista de dibujos
+C 0x6467 ancho del dibujo en bytes; en 6AC0, alto
+C 0x646c alto del dibujo; fila; en 6AC0, ancho
+C 0x6478 HL es cero?
+C 0x6479 Espera
+C 0x647f Deja el banco 1
+C 0x649c de donde sale la pieza, en letras; en el banco 7, contador
+C 0x64a0 D = fila y E = columna en letras
+C 0x64a3 A = la pieza de la fila B y la columna C
+C 0x64a7 solo la pieza, sin color ni marcas
+C 0x64a9 dos bytes por entrada
+C 0x64ad suma A a HL
+C 0x64af Las blancas, seis mas alla
+C 0x64b1 con el
+C 0x64b2 la pieza que mueve
+C 0x64b5 bit 7: negra?
+C 0x64b7 Y lo toca
+C 0x64bb suma A a HL
+C 0x64bd Y lo toca
+C 0x64bf con el
+C 0x64c0 la direccion de la tabla
+C 0x64c4 la rutina del sonido
+C 0x64cb la rutina del sonido
+C 0x64cf destino: columna y fila en letras
+C 0x64d3 D = fila y E = columna en letras
+C 0x64d6 A = la pieza de la fila B y la columna C
+C 0x64e0 destino: columna y fila en letras
+C 0x64e4 D = fila y E = columna en letras
+C 0x64eb por 10
+C 0x64f1 por 10
+C 0x64f7 de donde sale la pieza, en letras; en el banco 7, contador
+C 0x64fb D = fila y E = columna en letras
+C 0x64ff A = la pieza de la fila B y la columna C
+C 0x650b por 10
+C 0x6511 por 10
+C 0x6517 por donde va la pieza, Y
+C 0x651a dos bytes por entrada
+C 0x6528 por donde va la pieza, X
+C 0x652b suma A a HL
+C 0x652d La lista de dibujos de andar de esa pieza
+C 0x652f con el
+C 0x6530 donde se pinta, en la VRAM
+C 0x6533 la pieza que mueve
+C 0x6536 solo la pieza, sin color ni marcas
+C 0x6538 dos bytes por entrada
+C 0x653c suma A a HL
+C 0x653e Las blancas, seis mas alla
+C 0x6540 con el
+C 0x6541 la pieza que mueve
+C 0x6544 bit 7: negra?
+C 0x6546 Y los pies
+C 0x654a suma A a HL
+C 0x654c Y los pies
+C 0x654e con el
+C 0x654f la direccion de la tabla
+C 0x6553 los pies en la VRAM, o la lista de dibujos
+C 0x655d la pieza que mueve
+C 0x6560 bit 7: negra?
+C 0x6562 Los demas
+C 0x6564 la pieza que mueve
+C 0x6567 solo la pieza, sin color ni marcas
+C 0x656b Los demas
+C 0x6578 la lista de los pies
+C 0x657c por donde va la pieza, X
+C 0x6580 donde estaba
+C 0x6584 a donde va, X
+C 0x658a cero?
+C 0x658f Repone la columna que deja al ir a la izquierda
+C 0x6592 por donde va la pieza, X
+C 0x6598 Repone el suelo de la columna que deja al ir a la derecha
+C 0x659b por donde va la pieza, X
+C 0x659f por donde va la pieza, X
+C 0x65a2 donde estaba
+C 0x65a6 a donde va, Y
+C 0x65ac cero?
+C 0x65ad Donde cae ahora
+C 0x65b1 Repone las dos que deja al subir
+C 0x65b4 por donde va la pieza, Y
+C 0x65ba Repone las dos lineas que deja al bajar
+C 0x65bd por donde va la pieza, Y
+C 0x65c1 por donde va la pieza, Y
+C 0x65c4 por donde va la pieza, Y
+C 0x65c7 dos bytes por entrada
+C 0x65ce HL = HL x DE, 16 bits
+C 0x65d5 por donde va la pieza, X
+C 0x65d8 suma A a HL
+C 0x65da Pinta el cuerpo
+C 0x65dc con el
+C 0x65dd donde se pinta, en la VRAM
+C 0x65ed 16 lineas
+C 0x65f0 los pies en la VRAM, o la lista de dibujos
+C 0x65fa alto del dibujo; fila; en 6AC0, ancho
+C 0x65ff ancho del dibujo en bytes; en 6AC0, alto
+C 0x6602 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x6616 Cuatro lineas y cinco cuadros de espera
+C 0x6618 la lista de los pies
+C 0x6620 alto del dibujo; fila; en 6AC0, ancho
+C 0x6625 ancho del dibujo en bytes; en 6AC0, alto
+C 0x6628 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x662e Espera a la interrupcion siguiente
+C 0x6631 Espera a la interrupcion siguiente
+C 0x6634 Espera a la interrupcion siguiente
+C 0x6637 Espera a la interrupcion siguiente
+C 0x663a por donde va la pieza, X
+C 0x663e a donde va, X
+C 0x6642 Un paso
+C 0x6645 a donde va, Y
+C 0x6649 Ha llegado
+C 0x664b Un paso
+C 0x664e Deja el banco 1
+C 0x6651 Quita todos los efectos
+C 0x6654 donde se pinta, en la VRAM
+C 0x665d Direccion de 18 bits A
+C 0x6663 NSTWRT
+C 0x6667 a la VRAM
+C 0x666e Siguiente linea del dibujo
+C 0x6673 suma A a HL
+C 0x6675 Siguiente linea de la pantalla
+C 0x6677 con el
+C 0x6680 Direccion de 18 bits A
+C 0x6686 NSTWRT
+C 0x668a a la VRAM
+C 0x6691 Siguiente linea del dibujo
+C 0x6696 suma A a HL
+C 0x6698 Siguiente linea de la pantalla
+C 0x669a con el
+C 0x669e donde se pinta, en la VRAM
+C 0x66a3 suma A a HL
+C 0x66a5 La misma rutina
+C 0x66a7 con el
+C 0x66aa donde se pinta, en la VRAM
+C 0x66ad el dibujo 0xBF80
+C 0x66b2 alto del dibujo; fila; en 6AC0, ancho
+C 0x66b7 ancho del dibujo en bytes; en 6AC0, alto
+C 0x66ba Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x66be donde se pinta, en la VRAM
+C 0x66c7 de donde sale la pieza, en letras; en el banco 7, contador
+C 0x66cb D = fila y E = columna en letras
+C 0x66ce A = la pieza de la fila B y la columna C
+C 0x66d4 destino: columna y fila en letras
+C 0x66d8 D = fila y E = columna en letras
+C 0x66dc alto del dibujo; fila; en 6AC0, ancho
+C 0x66df HL = donde empieza en la VRAM la casilla de la fila B y la columna C
+C 0x66e2 donde se pinta, en la VRAM
+C 0x66e5 A = la pieza de la fila B y la columna C
+C 0x66eb la pieza que hay en el destino
+C 0x66ee solo la pieza, sin color ni marcas
+C 0x66f0 cero?
+C 0x66f8 suma A a HL
+C 0x66fa Suma 24 si es negra, y la tabla lleva las negras delante
+C 0x66fc con el
+C 0x66fd la pieza que hay en el destino
+C 0x6700 bit 7: negra?
+C 0x6702 Dos dibujos propios y dos comunes
+C 0x6706 suma A a HL
+C 0x6708 Dos dibujos propios y dos comunes
+C 0x670a con el
+C 0x6710 ancho del dibujo en bytes; en 6AC0, alto
+C 0x6715 alto del dibujo; fila; en 6AC0, ancho
+C 0x6722 Pinta B dibujos seguidos de la lista HL
+C 0x6725 donde se pinta, en la VRAM
+C 0x672b Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x672e Deja el banco 1
+C 0x6731 destino: columna y fila en letras
+C 0x6735 D = fila y E = columna en letras
+C 0x673c de donde sale la pieza, en letras; en el banco 7, contador
+C 0x6740 D = fila y E = columna en letras
+C 0x6747 A = la pieza de la fila B y la columna C
+C 0x674a la pieza que mueve
+C 0x6754 por donde va la pieza, X
+C 0x6758 donde estaba
+C 0x675c a donde va, X
+C 0x6762 cero?
+C 0x6763 Y la fila
+C 0x6767 por donde va la pieza, X
+C 0x676d por donde va la pieza, X
+C 0x6771 por donde va la pieza, X
+C 0x6774 a donde va, Y
+C 0x6778 Una fila menos
+C 0x677a cero?
+C 0x677b La pinta en la nueva y repone la de antes
+C 0x677f por donde va la pieza, Y
+C 0x6785 por donde va la pieza, Y
+C 0x6789 por donde va la pieza, Y
+C 0x678c por donde va la pieza, X
+C 0x6790 la pieza que mueve
+C 0x6793 la pieza que se pinta
+C 0x6796 Pinta la pieza C06D en la fila B y la columna C
+C 0x6799 donde estaba
+C 0x67a0 por donde va la pieza, X
+C 0x67a4 a donde va, X
+C 0x67a8 Entre salto y salto
+C 0x67aa a donde va, Y
+C 0x67af el registro del mapper para 0x4000
+C 0x67b4 HL es cero?
+C 0x67b5 24.576 vueltas
+C 0x67ba la direccion de la tabla
+C 0x67c0 Direccion de 18 bits A
+C 0x67c4 donde se pinta, en la VRAM
+C 0x67c8 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x67d1 HL es cero?
+C 0x67d2 Espera
+C 0x67da de donde sale la pieza, en letras; en el banco 7, contador
+C 0x67de Lo mismo, contando si el tablero esta del reves
+C 0x67e1 Lo mismo con el tablero del reves
+C 0x67e7 destino: columna y fila en letras
+C 0x67eb Lo mismo, contando si el tablero esta del reves
+C 0x67ef alto del dibujo; fila; en 6AC0, ancho
+C 0x67f3 HL = donde empieza en la VRAM la casilla de la fila B y la columna C
+C 0x67f6 donde se pinta, en la VRAM
+C 0x67f9 Lo mismo con el tablero del reves
+C 0x67ff solo la pieza, sin color ni marcas
+C 0x6803 cero?
+C 0x680d donde se pinta, en la VRAM
+C 0x6815 NSETRD
+C 0x6818 de la VRAM
+C 0x681b la pieza que se pinta
+C 0x6822 Ya es fondo
+C 0x6824 cero?
+C 0x6825 En la fila de arriba las dos ultimas lineas son del canto del tablero
+C 0x682b alto del dibujo; fila; en 6AC0, ancho
+C 0x682e cero?
+C 0x682f Un color mas
+C 0x6834 Un color mas
+C 0x683b la pieza que hay en el destino
+C 0x6840 Las dos ultimas lineas son de la casilla de encima
+C 0x6845 13
+C 0x684e 9
+C 0x6852 el punto izquierdo, ya cambiado
+C 0x6855 alto del dibujo; fila; en 6AC0, ancho
+C 0x6858 cero?
+C 0x6859 En el canto del tablero no se toca
+C 0x685c la pieza que se pinta
+C 0x685f el nibble bajo
+C 0x6863 Como 6839
+C 0x6865 cero?
+C 0x6866 Como 682B, para el derecho
+C 0x6870 el punto izquierdo, ya cambiado
+C 0x6874 alto del dibujo; fila; en 6AC0, ancho
+C 0x6877 cero?
+C 0x6878 Un color mas
+C 0x687d Un color mas
+C 0x6884 la pieza que hay en el destino
+C 0x6887 bit 6: casilla oscura?
+C 0x6889 Como 684B
+C 0x688e 13
+C 0x6897 9
+C 0x689c alto del dibujo; fila; en 6AC0, ancho
+C 0x689f cero?
+C 0x68a0 En el canto, nada
+C 0x68a3 el punto izquierdo, ya cambiado
+C 0x68a8 NSTWRT
+C 0x68ac a la VRAM
+C 0x68b2 Lee dos puntos y los sube un color, hasta el de la casilla
+C 0x68ba Una linea de 16 puntos
+C 0x68c2 BC es cero?
+C 0x68c3 Entre paso y paso
+C 0x68c7 Un paso de los ocho
+C 0x68d3 el nibble bajo
+C 0x68dc el nibble bajo
+C 0x68e2 el nibble bajo
+C 0x68eb el nibble bajo
+C 0x68ef 80h: tablero del reves
+C 0x68f2 cero?
+C 0x6903 por 8
+C 0x6913 por 8
+C 0x6916 80h: tablero del reves
+C 0x6919 cero?
+C 0x691a La lee
+C 0x6923 la copia del tablero que se dibuja
+C 0x6929 0FFh: se ve el registro
+C 0x692c cero?
+C 0x6933 el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x6936 cero?
+C 0x6948 Una casilla del RPG
+C 0x694f Las ocho columnas
+C 0x6957 la pieza que se pinta
+C 0x695e la pieza que se pinta
+C 0x6961 solo la pieza, sin color ni marcas
+C 0x6963 cero?
+C 0x6967 dos bytes por entrada
+C 0x696b suma A a HL
+C 0x696d Las blancas, seis mas alla
+C 0x696f con el
+C 0x6970 la pieza que se pinta
+C 0x6973 bit 7: negra?
+C 0x6975 El primer dibujo de la lista
+C 0x6979 suma A a HL
+C 0x697b Salta tres instrucciones repetidas
+C 0x697d con el
+C 0x6980 bit 7: negra?
+C 0x6982 El primer dibujo de la lista
+C 0x6986 suma A a HL
+C 0x6988 El primer dibujo de la lista
+C 0x698a con el
+C 0x698b la direccion de la tabla
+C 0x698f la direccion de la tabla
+C 0x6996 alto del dibujo; fila; en 6AC0, ancho
+C 0x699b ancho del dibujo en bytes; en 6AC0, alto
+C 0x699e Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x69a6 la pieza que se pinta
+C 0x69a9 bit 7: negra?
+C 0x69ab O la baldosa
+C 0x69ad solo la pieza, sin color ni marcas
+C 0x69b1 O la baldosa
+C 0x69b8 bit 7: negra?
+C 0x69ba O la baldosa
+C 0x69be el dibujo 0xBF80
+C 0x69c3 alto del dibujo; fila; en 6AC0, ancho
+C 0x69c8 ancho del dibujo en bytes; en 6AC0, alto
+C 0x69cb Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x69ce Deja el banco 1
+C 0x69d5 la pieza que se pinta
+C 0x69da La figura
+C 0x69e1 el dibujo 0xBF80
+C 0x69e6 alto del dibujo; fila; en 6AC0, ancho
+C 0x69eb ancho del dibujo en bytes; en 6AC0, alto
+C 0x69ee Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x6a02 Una casilla del BATTLE
+C 0x6a09 Las ocho columnas
+C 0x6a0d A = la pieza de la fila B y la columna C
+C 0x6a11 la pieza que se pinta
+C 0x6a14 HL = donde empieza en la VRAM la casilla de la fila B y la columna C
+C 0x6a18 la pieza que se pinta
+C 0x6a1b solo la pieza, sin color ni marcas
+C 0x6a1d cero?
+C 0x6a21 dos bytes por entrada
+C 0x6a25 suma A a HL
+C 0x6a27 Las blancas, seis mas alla
+C 0x6a29 con el
+C 0x6a2a la pieza que se pinta
+C 0x6a2d bit 7: negra?
+C 0x6a2f 16x16
+C 0x6a33 suma A a HL
+C 0x6a35 Salta tres instrucciones repetidas
+C 0x6a37 con el
+C 0x6a3a bit 7: negra?
+C 0x6a3c 16x16
+C 0x6a40 suma A a HL
+C 0x6a42 16x16
+C 0x6a44 con el
+C 0x6a45 la direccion de la tabla
+C 0x6a4b alto del dibujo; fila; en 6AC0, ancho
+C 0x6a50 ancho del dibujo en bytes; en 6AC0, alto
+C 0x6a53 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x6a56 Deja el banco 1
+C 0x6a66 Una casilla del NORMAL
+C 0x6a6d Ocho columnas
+C 0x6a71 la fila que se pinta
+C 0x6a7c Que pieza hay
+C 0x6a86 por 8
+C 0x6a89 80h: tablero del reves
+C 0x6a8d La lee
+C 0x6a96 la copia del tablero que se dibuja
+C 0x6a9c la pieza que se pinta
+C 0x6a9f solo la pieza, sin color ni marcas
+C 0x6aa1 cero?
+C 0x6aa6 dos bytes por entrada
+C 0x6aaa suma A a HL
+C 0x6aac Las negras, 24 bytes mas alla
+C 0x6aae con el
+C 0x6ab0 bit 7: negra?
+C 0x6ab2 Y en casilla oscura, 12 mas
+C 0x6ab8 bit 6: casilla oscura?
+C 0x6aba En la fila de arriba van sin nada detras
+C 0x6aca cero?
+C 0x6acb El dibujo
+C 0x6ad1 la direccion de la tabla
+C 0x6ad7 Direccion de 18 bits A
+C 0x6adf alto del dibujo; fila; en 6AC0, ancho
+C 0x6ae4 ancho del dibujo en bytes; en 6AC0, alto
+C 0x6ae7 Copia a la VRAM HL el dibujo de la direccion DE de la ROM
+C 0x6aea Deja el banco 1
+C 0x6aef la pieza que se pinta
+C 0x6af2 bit 6: casilla oscura?
+C 0x6af4 Los dos colores, al reves
+C 0x6af8 la pieza que se pinta
+C 0x6afd la pieza que hay en el destino
+C 0x6b04 la pieza que hay en el destino
+C 0x6b09 la pieza que se pinta
+C 0x6b0e alto del dibujo; fila; en 6AC0, ancho
+C 0x6b11 la fila que se pinta
+C 0x6b14 cero?
+C 0x6b20 NSTWRT
+C 0x6b23 la pieza que se pinta
+C 0x6b26 a la VRAM
+C 0x6b2b suma A a HL
+C 0x6b2d El derecho
+C 0x6b2f con el
+C 0x6b30 NSTWRT
+C 0x6b33 la pieza que se pinta
+C 0x6b36 a la VRAM
+C 0x6b3f Los dos lados
+C 0x6b41 alto del dibujo; fila; en 6AC0, ancho
+C 0x6b46 NSTWRT
+C 0x6b49 la pieza que hay en el destino
+C 0x6b4c a la VRAM
+C 0x6b51 suma A a HL
+C 0x6b53 El derecho
+C 0x6b55 con el
+C 0x6b56 NSTWRT
+C 0x6b59 la pieza que hay en el destino
+C 0x6b5c a la VRAM
+C 0x6b62 Las demas, con el de la casilla
+C 0x6b64 alto del dibujo; fila; en 6AC0, ancho
+C 0x6b72 NSTWRT
+C 0x6b75 la pieza que hay en el destino
+C 0x6b78 a la VRAM
+C 0x6b7f Una linea de 20 puntos
+C 0x6b86 bit 6: casilla oscura?
+C 0x6b88 Segun la fila
+C 0x6b90 A pintarla
+C 0x6b94 El canto de delante
+C 0x6b98 suma A a HL
+C 0x6b9a A pintarla
+C 0x6b9c con el
+C 0x6b9e El dibujo
+C 0x6ba5 bit 6: casilla oscura?
+C 0x6ba7 A pintarlo
+C 0x6bab El dibujo
+C 0x6baf la pieza que se pinta
+C 0x6bb2 Tres lineas con el color de la casilla de detras
+C 0x6bb7 alto del dibujo; fila; en 6AC0, ancho
+C 0x6bba la pieza que hay en el destino
+C 0x6bbd la pieza que se pinta
+C 0x6bc2 11
+C 0x6bc6 la pieza que hay en el destino
+C 0x6bc9 Tres lineas con el color de la casilla de detras
+C 0x6bd5 cero?
+C 0x6bd6 Y la columna
+C 0x6be6 dos bytes por entrada
+C 0x6be9 por 4
+C 0x6beb suma A a HL
+C 0x6bed Lista
+C 0x6bef con el
+C 0x6bf2 80h: tablero del reves
+C 0x6bf5 cero?
+C 0x6bf6 B y C a la Y y la X del marco del cursor
+C 0x6c01 por 4
+C 0x6c04 por 4
+C 0x6c0c por 4
+C 0x6c0f por 4
+C 0x6c16 el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x6c19 cero?
+C 0x6c1a NORMAL
+C 0x6c1c BATTLE y RPG
+C 0x6c1f que bando lleva el ordenador
+C 0x6c22 de quien es el turno: 0 blancas, 80h negras
+C 0x6c26 Eligiendo pieza, el marco solo
+C 0x6c28 0 contra el ordenador, 0FFh contra otro jugador
+C 0x6c2c Eligiendo pieza, el marco solo
+C 0x6c2f el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x6c34 Con la pieza cogida
+C 0x6c36 la X del marco
+C 0x6c41 Sprite A en Y = D, X = E, con el dibujo B y el color C
+C 0x6c46 Aparta los sprites del A al 15
+C 0x6c4d origen: columna y fila en letras
+C 0x6c51 Lo mismo, contando si el tablero esta del reves
+C 0x6c55 Lo mismo con el tablero del reves
+C 0x6c58 la pieza que hay en el destino
+C 0x6c5c B y C a la Y y la X del marco del cursor
+C 0x6c61 dibujo 32
+C 0x6c64 color 7
+C 0x6c69 la X del marco
+C 0x6c6d la pieza que hay en el destino
+C 0x6c73 por 4
+C 0x6c77 sprite 1
+C 0x6c79 color 7
+C 0x6c80 Aparta los sprites del A al 15
+C 0x6c84 que bando lleva el ordenador
+C 0x6c87 de quien es el turno: 0 blancas, 80h negras
+C 0x6c8a bit 7: distinto color?
+C 0x6c8b Eligiendo pieza, un marco
+C 0x6c8d 0 contra el ordenador, 0FFh contra otro jugador
+C 0x6c90 cero?
+C 0x6c91 Eligiendo pieza, un marco
+C 0x6c94 el cursor: 0 no, 1 eligiendo pieza, 2 destino
+C 0x6c99 Y con ella cogida, dos
+C 0x6c9b origen: columna y fila en letras
+C 0x6c9f D = fila y E = columna en letras
+C 0x6ca2 B y C a la Y y la X del marco del cursor
+C 0x6ca9 color de los letreros; en el banco 7, opcion o cuenta
+C 0x6cae Sprite A en Y = D, X = E, con el dibujo B y el color C
+C 0x6cb3 Aparta los sprites del A al 15
+C 0x6cc0 el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x6cc3 cero?
+C 0x6cc4 En el NORMAL cuenta si el tablero esta del reves
+C 0x6cc6 D = fila y E = columna en letras
+C 0x6cc9 B y C a la Y y la X del marco del cursor
+C 0x6cce Lo mismo, contando si el tablero esta del reves
+C 0x6cd1 B y C a la Y y la X del marco del cursor
+C 0x6cd6 dibujo 32
+C 0x6cd8 color de los letreros; en el banco 7, opcion o cuenta
+C 0x6cdd Sprite A en Y = D, X = E, con el dibujo B y el color C
+C 0x6ce4 el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x6ce7 cero?
+C 0x6ce8 Tambien girado
+C 0x6cea D = fila y E = columna en letras
+C 0x6cee A = la pieza de la fila B y la columna C
+C 0x6cf4 Lo mismo, contando si el tablero esta del reves
+C 0x6cf8 Lo mismo con el tablero del reves
+C 0x6cfc la pieza que hay en el destino
+C 0x6cff B y C a la Y y la X del marco del cursor
+C 0x6d02 el tablero: 0 NORMAL, 1 BATTLE, 2 RPG
+C 0x6d06 20h
+C 0x6d08 la pieza que hay en el destino
+C 0x6d0b solo la pieza, sin color ni marcas
+C 0x6d0f Lo pone
+C 0x6d11 de quien es el turno: 0 blancas, 80h negras
+C 0x6d14 cero?
+C 0x6d15 Lo mismo cuando mueven negras
+C 0x6d17 la pieza que hay en el destino
+C 0x6d1c de quien es el turno: 0 blancas, 80h negras
+C 0x6d20 24h
+C 0x6d26 la pieza que hay en el destino
+C 0x6d2b de quien es el turno: 0 blancas, 80h negras
+C 0x6d2e bit 7: distinto color?
+C 0x6d2f 24h
+C 0x6d3e color de los letreros; en el banco 7, opcion o cuenta
+C 0x6d42 sprite 1
+C 0x6d44 Sprite A en Y = D, X = E, con el dibujo B y el color C
+C 0x6d49 Aparta los sprites del A al 15
+C 0x6d53 EXTROM
+C 0x6d56 el color 0 de antes
+C 0x6d5c A = numero al azar
+C 0x6d6b EXTROM
+C 0x6d71 Espera a la interrupcion siguiente
+C 0x6d74 Espera a la interrupcion siguiente
+C 0x6d7d su verde
+C 0x6d82 SETPLT de la SUB-ROM
+C 0x6d86 EXTROM
+C 0x6d8a las variables del ajedrez
+C 0x6d95 BC es cero?
+C 0x6d96 Todo a cero
+C 0x6d9b la direccion de la tabla
+C 0x6f77 guarda los registros
+C 0x6f80 Tono y ruido en el canal A
+C 0x6f86 Un efecto de tono en el canal B
+C 0x6f8c Un efecto de tono en el canal C
+C 0x6f8f y los devuelve
+C 0x6fc8 guarda los registros
+C 0x6fd1 Tono y ruido en el canal A
+C 0x6fd7 Un efecto de tono en el canal B
+C 0x6fdd Un efecto de tono en el canal C
+C 0x6fe0 y los devuelve
+C 0x7019 guarda los registros
+C 0x7022 Un efecto de tono en el canal A
+C 0x7028 Un efecto de tono en el canal B
+C 0x702e Un efecto de tono en el canal C
+C 0x7031 y los devuelve
+C 0x7071 Un efecto de tono en el canal A
+C 0x7077 Un efecto de tono en el canal B
+C 0x707d Un efecto de tono en el canal C
+C 0x7080 y los devuelve
+C 0x70b7 guarda los registros
+C 0x70c0 Tono y ruido en el canal C
+C 0x70c3 y los devuelve
+C 0x70e0 guarda los registros
+C 0x70e9 Tono y ruido en el canal A
+C 0x70ef Un efecto de tono en el canal B
+C 0x70f5 Un efecto de tono en el canal C
+C 0x70f8 y los devuelve
+C 0x713a Tono y ruido en el canal A
+C 0x713d y los devuelve
+C 0x715f Un efecto de tono en el canal A
+C 0x7165 Un efecto de tono en el canal B
+C 0x716b Un efecto de tono en el canal C
+C 0x716e y los devuelve
+C 0x71ba guarda los registros
+C 0x71c3 Un efecto de tono en el canal A
+C 0x71c9 Un efecto de tono en el canal B
+C 0x71cf Un efecto de tono en el canal C
+C 0x71d2 y los devuelve
+C 0x720a guarda los registros
+C 0x7213 Tono y ruido en el canal A
+C 0x7219 Un efecto de tono en el canal B
+C 0x721f Un efecto de tono en el canal C
+C 0x7222 y los devuelve
+C 0x725c guarda los registros
+C 0x7265 Tono y ruido en el canal A
+C 0x726b Un efecto de tono en el canal B
+C 0x7271 Un efecto de tono en el canal C
+C 0x7274 y los devuelve
+C 0x72b6 guarda los registros
+C 0x72bf Un efecto de tono en el canal A
+C 0x72c5 Un efecto de tono en el canal B
+C 0x72cb Un efecto de tono en el canal C
+C 0x72ce y los devuelve
+C 0x7305 guarda los registros
+C 0x730e Tono y ruido en el canal A
+C 0x7314 Un efecto de tono en el canal B
+C 0x731a Un efecto de tono en el canal C
+C 0x731d y los devuelve
+C 0x7356 guarda los registros
+C 0x735f Tono y ruido en el canal A
+C 0x7365 Un efecto de tono en el canal B
+C 0x736b Un efecto de tono en el canal C
+C 0x736e y los devuelve
+C 0x73a7 guarda los registros
+C 0x73b0 Un efecto de tono en el canal A
+C 0x73b6 Un efecto de tono en el canal B
+C 0x73bc Un efecto de tono en el canal C
+C 0x73bf y los devuelve
+C 0x73f8 guarda los registros
+C 0x7401 Tono y ruido en el canal A
+C 0x7407 Un efecto de tono en el canal B
+C 0x740d Un efecto de tono en el canal C
+C 0x7410 y los devuelve
+C 0x7449 guarda los registros
+C 0x7452 Un efecto de tono en el canal A
+C 0x7458 Un efecto de tono en el canal B
+C 0x745e Un efecto de tono en el canal C
+C 0x7461 y los devuelve
+C 0x7508 guarda los registros
+C 0x750e los 20 sitios de efectos del canal A
+C 0x7519 BC es cero?
+C 0x751a A cero
+C 0x751e que efecto suena en el A
+C 0x7521 que efecto suena en el B
+C 0x7524 que efecto suena en el C
+C 0x7527 y los devuelve
+C 0x7535 los 20 sitios de efectos del canal A
+C 0x7540 los 20 del canal B
+C 0x754b los 20 del canal C
+C 0x7555 por 10
+C 0x7556 suma A a HL
+C 0x7558 Rellena los diez bytes
+C 0x755a con el
+C 0x7576 el PSG ya esta preparado
+C 0x7579 cero?
+C 0x7596 el PSG ya esta preparado
+C 0x759d 0FFh?
+C 0x75a3 WRTPSG
+C 0x75b1 que efecto suena en el A
+C 0x75b4 los 20 sitios de efectos del canal A
+C 0x75ba que efecto suena en el B
+C 0x75bd los 20 del canal B
+C 0x75c3 que efecto suena en el C
+C 0x75c6 los 20 del canal C
+C 0x75cc 0 libre, 1 sonando, 2 recien puesto
+C 0x75cf cero?
+C 0x75d5 el sitio siguiente
+C 0x75e0 0 libre, 1 sonando, 2 recien puesto
+C 0x75e5 Apunta el nuevo y reinicia los de menos importancia
+C 0x75eb 0 libre, 1 sonando, 2 recien puesto
+C 0x75f8 Manda sus registros de arranque
+C 0x75fb Manda sus registros de arranque
+C 0x75fd el sitio siguiente
+C 0x7600 cero?
+C 0x7601 El siguiente
+C 0x7603 el sitio siguiente
+C 0x760a el sitio siguiente
+C 0x7610 registros de arranque
+C 0x7613 registros de arranque, alto
+C 0x7617 0FFh?
+C 0x761d WRTPSG
+C 0x7625 que efecto suena en el A
+C 0x7629 El del B
+C 0x762b su ficha
+C 0x7630 le da la vuelta a los bits
+C 0x7633 que efecto suena en el B
+C 0x7637 El del C
+C 0x7639 su ficha
+C 0x763e le da la vuelta a los bits
+C 0x7641 que efecto suena en el C
+C 0x7645 Y al registro 7
+C 0x7647 su ficha
+C 0x764c le da la vuelta a los bits
+C 0x764e le da la vuelta a los bits
+C 0x7654 registro 7
+C 0x7656 WRTPSG
+C 0x7659 que efecto suena en el A
+C 0x765c 0FFh?
+C 0x765e su ficha
+C 0x7662 Un registro y su valor
+C 0x7665 que efecto suena en el B
+C 0x7668 0FFh?
+C 0x766a su ficha
+C 0x766e Un registro y su valor
+C 0x7671 que efecto suena en el C
+C 0x7674 0FFh?
+C 0x7677 su ficha
+C 0x767b por donde va
+C 0x767e por donde va, alto
+C 0x7684 WRTPSG
+C 0x7687 los 20 sitios de efectos del canal A
+C 0x768f los 20 del canal B
+C 0x7697 los 20 del canal C
+C 0x769f 0 libre, 1 sonando, 2 recien puesto
+C 0x76a2 cero?
+C 0x76a3 Un cuadro menos del paso
+C 0x76a9 el sitio siguiente
+C 0x76ae cuadros que quedan del paso
+C 0x76b1 cero?
+C 0x76b2 Pasa al paso siguiente
+C 0x76b4 cuadros que quedan del paso
+C 0x76b8 por donde va
+C 0x76bb por donde va, alto
+C 0x76c3 Calla el canal y deja libre el sitio
+C 0x76c6 Vuelve al primer paso
+C 0x76c8 por donde va
+C 0x76cb por donde va, alto
+C 0x76d1 cuadros que quedan del paso
+C 0x76d6 valor 0
+C 0x76df la mitad
+C 0x76e6 0 libre, 1 sonando, 2 recien puesto
+C 0x76eb a donde vuelve
+C 0x76ee a donde vuelve, alto
+C 0x76f1 por donde va
+C 0x76f4 por donde va, alto
+C 0x76f7 cuadros que quedan del paso

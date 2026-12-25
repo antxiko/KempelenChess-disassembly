@@ -1,0 +1,243 @@
+B 0x8000 ===== BANCO 2: en 0x8000 a ratos. Las piezas de los tres tableros y sus decorados, en SCREEN 5 =====
+D 0x8000 0x8080 dib_08000  256 puntos de 4 bits, 16 de ancho. NORMAL: vacia clara, fila de arriba
+F 0x8000 8
+D 0x8080 0x8100 dib_08080  256 puntos de 4 bits, 16 de ancho. NORMAL: vacia oscura, fila de arriba
+F 0x8080 8
+D 0x8100 0x8180 dib_08100  256 puntos de 4 bits, 16 de ancho. NORMAL: vacia clara
+F 0x8100 8
+D 0x8180 0x8200 dib_08180  256 puntos de 4 bits, 16 de ancho. NORMAL: vacia oscura
+F 0x8180 8
+D 0x8200 0x8280 dib_08200  256 puntos de 4 bits, 16 de ancho. NORMAL: canto de delante, claro
+F 0x8200 8
+D 0x8280 0x8300 dib_08280  256 puntos de 4 bits, 16 de ancho. NORMAL: canto de delante, oscuro
+F 0x8280 8
+D 0x8300 0x8380 dib_08300  256 puntos de 4 bits, 16 de ancho. NORMAL: peon blanco en casilla clara
+F 0x8300 8
+D 0x8380 0x8400 dib_08380  256 puntos de 4 bits, 16 de ancho. NORMAL: caballo blanco en casilla clara
+F 0x8380 8
+D 0x8400 0x8480 dib_08400  256 puntos de 4 bits, 16 de ancho. NORMAL: alfil blanco en casilla clara
+F 0x8400 8
+D 0x8480 0x8500 dib_08480  256 puntos de 4 bits, 16 de ancho. NORMAL: torre blanco en casilla clara
+F 0x8480 8
+D 0x8500 0x8580 dib_08500  256 puntos de 4 bits, 16 de ancho. NORMAL: dama blanco en casilla clara
+F 0x8500 8
+D 0x8580 0x8600 dib_08580  256 puntos de 4 bits, 16 de ancho. NORMAL: rey blanco en casilla clara
+F 0x8580 8
+D 0x8600 0x8680 dib_08600  256 puntos de 4 bits, 16 de ancho. NORMAL: peon blanco en casilla oscura
+F 0x8600 8
+D 0x8680 0x8700 dib_08680  256 puntos de 4 bits, 16 de ancho. NORMAL: caballo blanco en casilla oscura
+F 0x8680 8
+D 0x8700 0x8780 dib_08700  256 puntos de 4 bits, 16 de ancho. NORMAL: alfil blanco en casilla oscura
+F 0x8700 8
+D 0x8780 0x8800 dib_08780  256 puntos de 4 bits, 16 de ancho. NORMAL: torre blanco en casilla oscura
+F 0x8780 8
+D 0x8800 0x8880 dib_08800  256 puntos de 4 bits, 16 de ancho. NORMAL: dama blanco en casilla oscura
+F 0x8800 8
+D 0x8880 0x8900 dib_08880  256 puntos de 4 bits, 16 de ancho. NORMAL: rey blanco en casilla oscura
+F 0x8880 8
+D 0x8900 0x8980 dib_08900  256 puntos de 4 bits, 16 de ancho. NORMAL: peon negro en casilla clara
+F 0x8900 8
+D 0x8980 0x8A00 dib_08980  256 puntos de 4 bits, 16 de ancho. NORMAL: caballo negro en casilla clara
+F 0x8980 8
+D 0x8A00 0x8A80 dib_08A00  256 puntos de 4 bits, 16 de ancho. NORMAL: alfil negro en casilla clara
+F 0x8A00 8
+D 0x8A80 0x8B00 dib_08A80  256 puntos de 4 bits, 16 de ancho. NORMAL: torre negro en casilla clara
+F 0x8A80 8
+D 0x8B00 0x8B80 dib_08B00  256 puntos de 4 bits, 16 de ancho. NORMAL: dama negro en casilla clara
+F 0x8B00 8
+D 0x8B80 0x8C00 dib_08B80  256 puntos de 4 bits, 16 de ancho. NORMAL: rey negro en casilla clara
+F 0x8B80 8
+D 0x8C00 0x8C80 dib_08C00  256 puntos de 4 bits, 16 de ancho. NORMAL: peon negro en casilla oscura
+F 0x8C00 8
+D 0x8C80 0x8D00 dib_08C80  256 puntos de 4 bits, 16 de ancho. NORMAL: caballo negro en casilla oscura
+F 0x8C80 8
+D 0x8D00 0x8D80 dib_08D00  256 puntos de 4 bits, 16 de ancho. NORMAL: alfil negro en casilla oscura
+F 0x8D00 8
+D 0x8D80 0x8E00 dib_08D80  256 puntos de 4 bits, 16 de ancho. NORMAL: torre negro en casilla oscura
+F 0x8D80 8
+D 0x8E00 0x8E80 dib_08E00  256 puntos de 4 bits, 16 de ancho. NORMAL: dama negro en casilla oscura
+F 0x8E00 8
+D 0x8E80 0x8F00 dib_08E80  256 puntos de 4 bits, 16 de ancho. NORMAL: rey negro en casilla oscura
+F 0x8E80 8
+D 0x8F00 0x8F80 dib_08F00  256 puntos de 4 bits, 16 de ancho. NORMAL: peon blanco en casilla clara, en la fila de arriba
+F 0x8F00 8
+D 0x8F80 0x9000 dib_08F80  256 puntos de 4 bits, 16 de ancho. NORMAL: caballo blanco en casilla clara, en la fila de arriba
+F 0x8F80 8
+D 0x9000 0x9080 dib_09000  256 puntos de 4 bits, 16 de ancho. NORMAL: alfil blanco en casilla clara, en la fila de arriba
+F 0x9000 8
+D 0x9080 0x9100 dib_09080  256 puntos de 4 bits, 16 de ancho. NORMAL: torre blanco en casilla clara, en la fila de arriba
+F 0x9080 8
+D 0x9100 0x9180 dib_09100  256 puntos de 4 bits, 16 de ancho. NORMAL: dama blanco en casilla clara, en la fila de arriba
+F 0x9100 8
+D 0x9180 0x9200 dib_09180  256 puntos de 4 bits, 16 de ancho. NORMAL: rey blanco en casilla clara, en la fila de arriba
+F 0x9180 8
+D 0x9200 0x9280 dib_09200  256 puntos de 4 bits, 16 de ancho. NORMAL: peon blanco en casilla oscura, en la fila de arriba
+F 0x9200 8
+D 0x9280 0x9300 dib_09280  256 puntos de 4 bits, 16 de ancho. NORMAL: caballo blanco en casilla oscura, en la fila de arriba
+F 0x9280 8
+D 0x9300 0x9380 dib_09300  256 puntos de 4 bits, 16 de ancho. NORMAL: alfil blanco en casilla oscura, en la fila de arriba
+F 0x9300 8
+D 0x9380 0x9400 dib_09380  256 puntos de 4 bits, 16 de ancho. NORMAL: torre blanco en casilla oscura, en la fila de arriba
+F 0x9380 8
+D 0x9400 0x9480 dib_09400  256 puntos de 4 bits, 16 de ancho. NORMAL: dama blanco en casilla oscura, en la fila de arriba
+F 0x9400 8
+D 0x9480 0x9500 dib_09480  256 puntos de 4 bits, 16 de ancho. NORMAL: rey blanco en casilla oscura, en la fila de arriba
+F 0x9480 8
+D 0x9500 0x9580 dib_09500  256 puntos de 4 bits, 16 de ancho. NORMAL: peon negro en casilla clara, en la fila de arriba
+F 0x9500 8
+D 0x9580 0x9600 dib_09580  256 puntos de 4 bits, 16 de ancho. NORMAL: caballo negro en casilla clara, en la fila de arriba
+F 0x9580 8
+D 0x9600 0x9680 dib_09600  256 puntos de 4 bits, 16 de ancho. NORMAL: alfil negro en casilla clara, en la fila de arriba
+F 0x9600 8
+D 0x9680 0x9700 dib_09680  256 puntos de 4 bits, 16 de ancho. NORMAL: torre negro en casilla clara, en la fila de arriba
+F 0x9680 8
+D 0x9700 0x9780 dib_09700  256 puntos de 4 bits, 16 de ancho. NORMAL: dama negro en casilla clara, en la fila de arriba
+F 0x9700 8
+D 0x9780 0x9800 dib_09780  256 puntos de 4 bits, 16 de ancho. NORMAL: rey negro en casilla clara, en la fila de arriba
+F 0x9780 8
+D 0x9800 0x9880 dib_09800  256 puntos de 4 bits, 16 de ancho. NORMAL: peon negro en casilla oscura, en la fila de arriba
+F 0x9800 8
+D 0x9880 0x9900 dib_09880  256 puntos de 4 bits, 16 de ancho. NORMAL: caballo negro en casilla oscura, en la fila de arriba
+F 0x9880 8
+D 0x9900 0x9980 dib_09900  256 puntos de 4 bits, 16 de ancho. NORMAL: alfil negro en casilla oscura, en la fila de arriba
+F 0x9900 8
+D 0x9980 0x9A00 dib_09980  256 puntos de 4 bits, 16 de ancho. NORMAL: torre negro en casilla oscura, en la fila de arriba
+F 0x9980 8
+D 0x9A00 0x9A80 dib_09A00  256 puntos de 4 bits, 16 de ancho. NORMAL: dama negro en casilla oscura, en la fila de arriba
+F 0x9A00 8
+D 0x9A80 0x9B00 dib_09A80  256 puntos de 4 bits, 16 de ancho. NORMAL: rey negro en casilla oscura, en la fila de arriba
+F 0x9A80 8
+D 0x9B00 0x9B80 dib_09B00  256 puntos de 4 bits, 16 de ancho. BATTLE: caballo negro; BATTLE: explosion de un rey blanco, dibujo 1
+F 0x9B00 8
+D 0x9B80 0x9C00 dib_09B80  256 puntos de 4 bits, 16 de ancho. BATTLE: torre negro
+F 0x9B80 8
+D 0x9C00 0x9C80 dib_09C00  256 puntos de 4 bits, 16 de ancho. BATTLE: alfil negro
+F 0x9C00 8
+D 0x9C80 0x9D00 dib_09C80  256 puntos de 4 bits, 16 de ancho. BATTLE: rey negro
+F 0x9C80 8
+D 0x9D00 0x9D80 dib_09D00  256 puntos de 4 bits, 16 de ancho. BATTLE: peon negro
+F 0x9D00 8
+D 0x9D80 0x9E00 dib_09D80  256 puntos de 4 bits, 16 de ancho. BATTLE: dama negro
+F 0x9D80 8
+D 0x9E00 0x9E80 dib_09E00  256 puntos de 4 bits, 16 de ancho. BATTLE: caballo blanco
+F 0x9E00 8
+D 0x9E80 0x9F00 dib_09E80  256 puntos de 4 bits, 16 de ancho. BATTLE: torre blanco
+F 0x9E80 8
+D 0x9F00 0x9F80 dib_09F00  256 puntos de 4 bits, 16 de ancho. BATTLE: alfil blanco
+F 0x9F00 8
+D 0x9F80 0xA000 dib_09F80  256 puntos de 4 bits, 16 de ancho. BATTLE: rey blanco
+F 0x9F80 8
+D 0xA000 0xA080 dib_0A000  256 puntos de 4 bits, 16 de ancho. BATTLE: peon blanco
+F 0xA000 8
+D 0xA080 0xA100 dib_0A080  256 puntos de 4 bits, 16 de ancho. BATTLE: dama blanco
+F 0xA080 8
+D 0xA100 0xA180 dib_0A100  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un caballo negro, dibujo 1
+F 0xA100 8
+D 0xA180 0xA200 dib_0A180  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un caballo negro, dibujo 2; BATTLE: explosion de un caballo blanco, dibujo 2
+F 0xA180 8
+D 0xA200 0xA280 dib_0A200  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un torre negro, dibujo 1
+F 0xA200 8
+D 0xA280 0xA300 dib_0A280  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un peon negro, dibujo 2; BATTLE: explosion de un torre negro, dibujo 2; BATTLE: explosion de un rey negro, dibujo 2; BATTLE: explosion de un peon blanco, dibujo 2; BATTLE: explosion de un torre blanco, dibujo 2
+F 0xA280 8
+D 0xA300 0xA380 dib_0A300  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un alfil negro, dibujo 1
+F 0xA300 8
+D 0xA380 0xA400 dib_0A380  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un alfil negro, dibujo 2; BATTLE: explosion de un alfil blanco, dibujo 2
+F 0xA380 8
+D 0xA400 0xA480 dib_0A400  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un rey negro, dibujo 1
+F 0xA400 8
+D 0xA480 0xA500 dib_0A480  Dibujos de 16x16 a los que ninguna rutina llega
+F 0xA480 8
+D 0xA500 0xA580 dib_0A500  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un dama negro, dibujo 1
+F 0xA500 8
+D 0xA580 0xA600 dib_0A580  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un dama negro, dibujo 2; BATTLE: explosion de un dama blanco, dibujo 2
+F 0xA580 8
+D 0xA600 0xA680 dib_0A600  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un peon negro, dibujo 1; BATTLE: explosion de un caballo blanco, dibujo 1
+F 0xA600 8
+D 0xA680 0xA700 dib_0A680  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un torre blanco, dibujo 1
+F 0xA680 8
+D 0xA700 0xA780 dib_0A700  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un alfil blanco, dibujo 1
+F 0xA700 8
+D 0xA780 0xA800 dib_0A780  Dibujos de 16x16 a los que ninguna rutina llega
+F 0xA780 8
+D 0xA800 0xA880 dib_0A800  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un peon blanco, dibujo 1
+F 0xA800 8
+D 0xA880 0xA900 dib_0A880  256 puntos de 4 bits, 16 de ancho. BATTLE: explosion de un dama blanco, dibujo 1
+F 0xA880 8
+D 0xA900 0xA980 dib_0A900  256 puntos de 4 bits, 16 de ancho. BATTLE: el final de la explosion, 1
+F 0xA900 8
+D 0xA980 0xAA00 dib_0A980  256 puntos de 4 bits, 16 de ancho. BATTLE: el final de la explosion, 2
+F 0xA980 8
+D 0xAA00 0xAA80 dib_0AA00  256 puntos de 4 bits, 16 de ancho. BATTLE: casilla vacia
+F 0xAA00 8
+D 0xAA80 0xAC80 dib_0AA80  Dibujos de 16x16 a los que ninguna rutina llega
+F 0xAA80 8
+D 0xAC80 0xAD00 dib_0AC80  256 puntos de 4 bits, 16 de ancho. BATTLE: esquina
+F 0xAC80 8
+D 0xAD00 0xAD80 dib_0AD00  256 puntos de 4 bits, 16 de ancho. BATTLE: borde de arriba
+F 0xAD00 8
+D 0xAD80 0xAE00 dib_0AD80  256 puntos de 4 bits, 16 de ancho. BATTLE: adorno de arriba
+F 0xAD80 8
+D 0xAE00 0xAE80 dib_0AE00  256 puntos de 4 bits, 16 de ancho. BATTLE: otra esquina
+F 0xAE00 8
+D 0xAE80 0xAF00 dib_0AE80  256 puntos de 4 bits, 16 de ancho. BATTLE: borde izquierdo
+F 0xAE80 8
+D 0xAF00 0xAF80 dib_0AF00  256 puntos de 4 bits, 16 de ancho. BATTLE: borde derecho
+F 0xAF00 8
+D 0xAF80 0xB000 dib_0AF80  256 puntos de 4 bits, 16 de ancho. BATTLE: esquina de abajo
+F 0xAF80 8
+D 0xB000 0xB080 dib_0B000  256 puntos de 4 bits, 16 de ancho. BATTLE: adorno de abajo
+F 0xB000 8
+D 0xB080 0xB100 dib_0B080  256 puntos de 4 bits, 16 de ancho. BATTLE: borde de abajo
+F 0xB080 8
+D 0xB100 0xB180 dib_0B100  256 puntos de 4 bits, 16 de ancho. BATTLE: ultima esquina
+F 0xB100 8
+D 0xB180 0xB200 dib_0B180  256 puntos de 4 bits, 16 de ancho. RPG: alfil negro anda 1
+F 0xB180 8
+D 0xB200 0xB280 dib_0B200  256 puntos de 4 bits, 16 de ancho. RPG: alfil negro anda 2; RPG: alfil negro anda 3
+F 0xB200 8
+D 0xB280 0xB300 dib_0B280  256 puntos de 4 bits, 16 de ancho. RPG: alfil negro anda 4
+F 0xB280 8
+D 0xB300 0xB380 dib_0B300  256 puntos de 4 bits, 16 de ancho. RPG: alfil negro anda 5
+F 0xB300 8
+D 0xB380 0xB400 dib_0B380  256 puntos de 4 bits, 16 de ancho. RPG: alfil negro cae 1
+F 0xB380 8
+D 0xB400 0xB480 dib_0B400  256 puntos de 4 bits, 16 de ancho. RPG: alfil negro cae 2
+F 0xB400 8
+D 0xB480 0xB500 dib_0B480  256 puntos de 4 bits, 16 de ancho. RPG: alfil negro cae 3
+F 0xB480 8
+D 0xB500 0xB580 dib_0B500  256 puntos de 4 bits, 16 de ancho. RPG: peon negro cae 4; RPG: caballo negro cae 4; RPG: alfil negro cae 4; RPG: torre negro cae 4; RPG: dama negro cae 4
+F 0xB500 8
+D 0xB580 0xB600 dib_0B580  256 puntos de 4 bits, 16 de ancho. RPG: dama negro anda 1
+F 0xB580 8
+D 0xB600 0xB680 dib_0B600  256 puntos de 4 bits, 16 de ancho. RPG: dama negro anda 2
+F 0xB600 8
+D 0xB680 0xB700 dib_0B680  Dibujos de 16x16 a los que ninguna rutina llega
+F 0xB680 8
+D 0xB700 0xB780 dib_0B700  256 puntos de 4 bits, 16 de ancho. RPG: dama negro anda 3
+F 0xB700 8
+D 0xB780 0xB800 dib_0B780  256 puntos de 4 bits, 16 de ancho. RPG: dama negro anda 4
+F 0xB780 8
+D 0xB800 0xB880 dib_0B800  256 puntos de 4 bits, 16 de ancho. RPG: dama negro anda 5
+F 0xB800 8
+D 0xB880 0xB900 dib_0B880  256 puntos de 4 bits, 16 de ancho. RPG: dama negro cae 1
+F 0xB880 8
+D 0xB900 0xB980 dib_0B900  256 puntos de 4 bits, 16 de ancho. RPG: dama negro cae 2
+F 0xB900 8
+D 0xB980 0xBA00 dib_0B980  256 puntos de 4 bits, 16 de ancho. RPG: dama negro cae 3
+F 0xB980 8
+D 0xBA00 0xBC80 dib_0BA00  Dibujos de 16x16 a los que ninguna rutina llega
+F 0xBA00 8
+D 0xBC80 0xBD00 dib_0BC80  256 puntos de 4 bits, 16 de ancho. RPG: torre negro anda 1; RPG: torre negro anda 4
+F 0xBC80 8
+D 0xBD00 0xBD80 dib_0BD00  256 puntos de 4 bits, 16 de ancho. RPG: torre negro anda 2
+F 0xBD00 8
+D 0xBD80 0xBE00 dib_0BD80  256 puntos de 4 bits, 16 de ancho. RPG: torre negro anda 3; RPG: torre negro anda 5
+F 0xBD80 8
+D 0xBE00 0xBE80 dib_0BE00  256 puntos de 4 bits, 16 de ancho. RPG: torre negro cae 1
+F 0xBE00 8
+D 0xBE80 0xBF00 dib_0BE80  256 puntos de 4 bits, 16 de ancho. RPG: torre negro cae 2
+F 0xBE80 8
+D 0xBF00 0xBF80 dib_0BF00  256 puntos de 4 bits, 16 de ancho. RPG: torre negro cae 3; RPG: peon blanco cae 4; RPG: caballo blanco cae 4; RPG: alfil blanco cae 4; RPG: torre blanco cae 4; RPG: dama blanco cae 4; RPG: rey blanco cae 4
+F 0xBF00 8
+D 0xBF80 0xC000 dib_0BF80  256 puntos de 4 bits, 16 de ancho. RPG: la baldosa del suelo
+F 0xBF80 8

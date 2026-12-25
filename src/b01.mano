@@ -1,0 +1,584 @@
+B 0x8000 ===== BANCO 1: siempre en 0x8000 mientras se juega. La maquina de pensar y la voz del mate =====
+D 0x8000 0x8003 hueco_b01  Tres ceros al principio del banco
+L 0x8003 valora_reyes  Al final de la partida, el sitio de cada rey y la oposicion
+C 0x8003 lo que valen todas las piezas del tablero, reyes incluidos
+C 0x8006 89 o mas: todavia hay demasiadas
+C 0x800C solo quedan tres piezas?
+C 0x8010 el rey blanco
+C 0x8016 cuanto vale su casilla
+C 0x801B por dos
+C 0x8020 a favor de las blancas
+C 0x8024 el rey negro
+C 0x8034 y en contra
+L 0x8039 valora_mate_basico  Tres piezas: si a uno le basta para ganar, empuja al otro rey al borde
+C 0x803C ventaja de menos de 9...
+C 0x8040 ...o de menos de -9: no alcanza (peon, caballo o alfil)
+C 0x8044 quien lleva ventaja
+C 0x8046 el rey blanco es el que sufre
+C 0x804B o el negro
+L 0x804E valora_mate_borde  Solo cuenta la casilla del rey que pierde
+C 0x8056 por dos
+L 0x805F valora_mate_pon  Sustituye a toda la valoracion de posicion
+L 0x8062 valora_oposicion  Reyes enfrentados con una casilla en medio
+C 0x8068 dos filas justas, misma columna
+C 0x806E 10 para quien acaba de mover
+C 0x8073 -10
+L 0x8075 valora_oposicion_pon  Lo suma
+L 0x807D suma_casilla  Suma lo que vale la casilla C604 para la pieza que llega a ella
+C 0x8083 el rey no puntua por moverse
+C 0x808A vacia?
+C 0x8093 pieza contraria
+L 0x8095 suma_casilla_propia  Pieza propia: la defiende
+C 0x809A defender al rey no cuenta
+C 0x80A4 ni defender algo de menos categoria
+L 0x80A6 suma_casilla_tabla  La tabla de las negras o la de las blancas
+C 0x80A6 casillas vistas desde las negras
+C 0x80B0 y desde las blancas
+L 0x80B3 suma_casilla_valor  De 0 a 5, y 2 mas alrededor del rey contrario
+C 0x80BB es una pieza propia?
+C 0x80C6 uno mas si hay algo que comer
+L 0x80C7 suma_casilla_dama  La dama cuenta la mitad
+L 0x80D0 suma_casilla_signo  Las blancas suman, las negras restan
+L 0x80DA suma_casilla_pon  A la posicion
+L 0x80DF suma_casilla_ataque  Si hay una pieza que no sea un rey, apunta quien la ataca
+L 0x80ED suma_casilla_fin  Lista
+B 0x80EF Lo que vale una posicion: material x 4 + actividad / 2, medido desde como estaba al empezar a pensar
+L 0x80EF recorre_pieza  Recorre todo lo que alcanza la pieza C5E0 y lo suma
+C 0x80F4 peon negro?
+C 0x80F8 tipo 0
+L 0x80F9 recorre_tipo  Sus direcciones
+C 0x8102 cuantas
+C 0x8105 donde empiezan
+L 0x810F recorre_direccion  Una direccion
+C 0x810F cuanto suma
+C 0x8112 hay piezas clavadas?
+C 0x8118 esta, y en otra linea?
+C 0x811B entonces por ahi no va
+L 0x811D recorre_desde  Desde su casilla
+L 0x8123 recorre_paso  Un paso
+C 0x8126 borde
+C 0x812F peon?
+C 0x8137 tapada
+C 0x813C el rey, un paso
+C 0x8140 el caballo tambien
+L 0x8144 recorre_otra  La siguiente
+L 0x8149 recorre_peon  Los peones: solo cuentan lo que atacan y si d y e siguen en su casilla
+C 0x814A comer?
+C 0x8151 se ha movido?
+C 0x8159 d2
+C 0x815D e2
+C 0x8161 d7
+C 0x8165 e7
+L 0x816C recorre_peon_blanco  Que tiene delante
+C 0x816C la casilla de arriba
+L 0x8171 recorre_peon_negro  O la de abajo
+L 0x8174 recorre_peon_delante  Tapado es peor
+C 0x817F libre
+C 0x8181 -7: peon central sin mover y tapado
+L 0x8185 recorre_peon_libre  -4 si solo esta sin mover
+L 0x8187 recorre_peon_signo  Con el signo de su bando
+L 0x8195 recorre_peon_ataca  La casilla que ataca, aunque este vacia
+L 0x819C valora  Valora la posicion para quien acaba de mover y deja la nota en C5E9: cuanto mas baja, mejor para el
+C 0x819D material a la vista
+C 0x81A0 piezas colgadas
+C 0x81A3 posicion
+C 0x81A6 cuantas piezas
+C 0x81A9 lo mas que puede perder quien ha movido
+C 0x81AC lo mas que puede ganar
+C 0x81AF lo segundo
+C 0x81B2 lo que arriesga la pieza que acaba de mover
+C 0x81B5 120 casillas
+C 0x81B7 la tabla de ataques
+L 0x81BA valora_limpia  20h: nadie la ataca ni la defiende
+C 0x81BA cuenta de atacantes menos defensores, desde 20h
+C 0x81BD el atacante mas barato, ninguno
+C 0x81C2 +2 en las ocho casillas...
+C 0x81C5 ...de alrededor del rey blanco
+C 0x81CB en la tabla de las negras
+C 0x81D7 y del negro, en la de las blancas
+C 0x81DA a1
+L 0x81DC valora_casilla  Pieza a pieza
+C 0x81E7 vacia
+C 0x81EA borde
+C 0x81F2 una pieza mas
+C 0x81FC peon: nada mas
+C 0x8200 caballo o alfil
+C 0x8204 rey
+C 0x8208 dama o torre: que jugada es
+C 0x820B hasta la 6, mejor quietas
+L 0x8212 valora_rey  El rey
+C 0x8212 ha enrocado?
+C 0x8216 +11
+C 0x821C -11 para las negras
+L 0x8221 valora_quieta  Rey, dama o torre: castigo si se han movido
+L 0x8228 valora_menor  Caballo o alfil: castigo si no se han movido
+L 0x822C valora_castigo  7 puntos menos
+L 0x8234 valora_castigo_pon  A la posicion
+L 0x8239 valora_pieza  Su actividad y su valor
+C 0x8240 2 peon, 6 caballo, 7 alfil, 10 torre, 18 dama, 20 rey
+C 0x8244 los peones no entran en la cuenta del final de partida
+L 0x824D valora_material  Solo en la posicion de partida: despues, el material lo lleva 89CB
+L 0x825D valora_material_pon  Blancas, mas; negras, menos
+L 0x8262 valora_sigue  Hasta h8
+C 0x826B que piezas estan colgadas
+C 0x826E los reyes
+C 0x8277 la pieza que ha movido esta en peligro?
+C 0x827B entonces su mejor amenaza no vale: la segunda pasa a ser la primera
+L 0x8285 valora_pierde  Lo que el contrario puede comer, menos un punto
+L 0x828C valora_gana  Y la mitad de la SEGUNDA amenaza propia: de la primera el contrario se libra
+C 0x829A la mitad
+L 0x829C valora_junta  Junta material y posicion
+C 0x82A1 dos puntos por pieza colgada de mas
+L 0x82AB valora_junta_colgadas  A la posicion
+L 0x82BA valora_nota  Todo, contra lo que habia al empezar a pensar
+C 0x82BD material, con lo que esta en el aire
+C 0x82C1 menos el de partida
+C 0x82C3 tope: 29
+L 0x82D8 valora_posicion  La posicion, a la mitad
+L 0x82DD valora_posicion_tope  Con tope: 8, lo que vale un peon
+C 0x82E0 menos la de partida
+C 0x82EA material x 4
+C 0x82EB mas posicion
+C 0x82F3 del lado de quien ha movido, cuanto mas bajo mejor
+L 0x82F5 valora_guarda  80h es quedarse como estaba
+C 0x82FE en la jugada
+C 0x8304 y quita el +2 de los reyes
+L 0x831A clavada  Z si la pieza esta clavada y la direccion C no es la de la clavada
+C 0x8322 la lista de clavadas
+C 0x8327 no esta
+C 0x832F en la misma linea?
+C 0x8334 o en la contraria
+L 0x8337 clavada_no  Puede ir
+L 0x833B clavada_si  No puede
+L 0x833E recorta  A = B, sin pasar de +A ni de -A
+L 0x8349 recorta_positivo  Por arriba
+B 0x834D Ordenar las jugadas: la mejor, delante
+L 0x834D prueba_jugada  Hace la jugada C61A, la valora y la deshace. Nota 0: ilegal; 1: da jaque
+C 0x834D la hace
+C 0x8350 jaques y clavadas
+C 0x8356 0 ilegal, 1 jaque, 0FFh lo demas
+C 0x8368 primera pasada?
+L 0x8373 prueba_valora  La valora
+L 0x8379 prueba_deshace  Y la deshace
+L 0x837D ordena  Valora la lista recien hecha y la deja ordenada, de menor a mayor nota
+C 0x8385 cuanto le saca la mejor a la segunda
+L 0x8388 ordena_jugada  Saca la siguiente de la lista
+C 0x8392 no quedan
+C 0x839D en la ultima profundidad?
+L 0x83A5 ordena_rapido  Ahi basta una nota rapida
+L 0x83A8 ordena_busca  Busca su sitio entre las ya ordenadas
+C 0x83B1 1: de momento es la primera
+L 0x83B4 ordena_compara  Compara con la siguiente
+C 0x83B9 el final
+C 0x83C1 los jaques, delante
+C 0x83C8 es peor: mas atras
+L 0x83CA ordena_mete  La mete aqui
+C 0x83D2 no va la primera
+C 0x83D8 lo que le saca a la que era mejor
+L 0x83DE ordena_sigue  Mas atras
+L 0x83E6 jaques_y_clavadas  Sale de cada rey en las 16 direcciones: DB35 = 1 si la jugada es ilegal, 2 si da jaque; y apunta las clavadas
+C 0x83E7 clavadas, ninguna
+C 0x83EA ni jaque
+C 0x83ED los dos reyes
+L 0x83F4 jaques_rey  Un rey
+C 0x83F5 ya estan los dos
+C 0x8405 16 direcciones
+L 0x840F jaques_direccion  Una direccion
+C 0x8416 ninguna propia delante
+C 0x841F los saltos de caballo, aparte
+L 0x8424 jaques_paso  Avanza hasta topar con algo
+C 0x842B el borde
+C 0x8430 propia?
+C 0x8437 hay una propia en medio?
+C 0x8438 no: puede ser jaque
+C 0x843E dama: clava por todas
+C 0x8445 recta o diagonal?
+C 0x844A alfil
+L 0x8452 jaques_clava_recta  Por la recta, la torre
+C 0x8453 torre
+L 0x845B jaques_propia  Una propia: candidata a clavada
+C 0x845C la segunda: ya no hay clavada
+C 0x8462 donde esta
+L 0x8468 jaques_clavada  Apunta la clavada: direccion y casilla
+C 0x846B una mas
+C 0x8470 la direccion
+C 0x8476 la casilla
+L 0x8479 jaques_otra  La siguiente direccion, o el otro rey
+L 0x8489 jaques_vuelve  Otra direccion
+B 0x848C La busqueda: profundizacion por pasos con poda alfa-beta
+L 0x848C busca  Deja en C61E la mejor jugada del bando C5DD
+C 0x848C en la jugada 1 no piensa: tiene cuatro apuntadas
+C 0x8495 copia del tablero, por si hay que cortar
+C 0x849D y de los reyes
+C 0x84A3 y del numero de jugada
+C 0x84A7 material a cero
+C 0x84B0 profundidad 0
+C 0x84B3 la primera pasada, a dos jugadas
+C 0x84C1 la memoria de jugadas, vacia
+C 0x84D2 primero valora la posicion como si acabara de mover el contrario
+C 0x84D5 la escalera de notas
+L 0x84DE busca_limpia  Todas las notas a cero
+C 0x84EB como esta ahora
+C 0x84F1 y ahora si, su turno
+C 0x84F9 la posicion de partida
+C 0x84FF el material de partida
+C 0x8505 menos de 65 puntos en piezas?
+C 0x850B final de partida: los reyes ya no atraen
+L 0x850E baja  Una jugada mas de profundidad
+C 0x8519 todas las jugadas
+C 0x851C ordenadas
+C 0x8525 no es la ultima
+C 0x8526 cuantas mirar
+C 0x8529 delante, la que fue mejor en esta profundidad
+C 0x852C si solo hay una legal, no piensa mas
+L 0x8535 siguiente_y_mira  Gasta una y mira el reloj
+C 0x853C una menos por mirar
+C 0x853D ensena la mejor y mira si hay que cortar
+L 0x8540 siguiente  La siguiente jugada de la lista
+C 0x8548 no quedan
+C 0x855B por encima de la profundidad pedida?
+C 0x855E la hace
+C 0x8567 ilegal?
+C 0x856B la deshace
+L 0x8571 hoja  En la profundidad pedida: valorar, o mirar una mas si hay cambios o jaque
+C 0x8578 una mas alla: ya solo valora
+C 0x8582 cambio de piezas mas o menos igual...
+C 0x8586 ...entre 7Dh y 82h?
+C 0x8588 si: una jugada mas
+L 0x858A hoja_jaque  Un jaque tambien se mira una jugada mas
+L 0x8594 interior  Por encima de la ultima profundidad
+C 0x859C ilegal
+C 0x859E quedan plazas?
+C 0x85A1 no: solo entran jaques y comidas
+C 0x85A4 la hace
+L 0x85A7 baja_ya  Cambia de bando y baja
+C 0x85B5 mueven blancas: una jugada mas
+L 0x85B6 baja_notas  Hereda la cota de dos escalones antes
+C 0x85BE un escalon mas
+L 0x85C4 sin_jugadas  Se han acabado las de este nivel
+C 0x85C8 habia legales
+C 0x85CA estaba en jaque?
+C 0x85CE ahogado: vale lo mismo que quedarse como estaba
+C 0x85E1 una plaza mas para quien da mate
+L 0x85E2 mate_hallado  0FFh: mate
+L 0x85E7 sube_nota  Sube con la mejor nota encontrada
+C 0x85EA arriba del todo?
+C 0x85EC acaba la pasada
+C 0x85EF deshace la jugada que llevo aqui
+L 0x85FD valora_hoja  Valora y deshace
+L 0x8606 nota_nueva  Compara la nota con las cotas
+C 0x8609 hay al menos una legal
+L 0x860E compara_nota  Poda: si el contrario ya tiene algo mejor, esta rama sobra
+C 0x8611 poda
+C 0x8613 vista por el otro bando
+C 0x8616 mejora?
+C 0x8617 no
+C 0x861A si
+C 0x861D igual: a cara o cruz con el registro R
+C 0x8621 se queda la de antes
+L 0x8625 mejora  La mejor de este nivel hasta ahora
+C 0x8629 arriba del todo?
+C 0x8638 la respuesta que espera: el consejo de HOME
+C 0x8646 la jugada elegida
+C 0x864D mate?
+C 0x8655 mate: no hace falta pensar mas
+L 0x8656 poda  Sube sin mirar el resto
+L 0x865C guarda_mejor  La mejor de cada profundidad, para probarla la primera en la pasada siguiente
+L 0x8674 mira_reloj  Senala en el tablero la jugada elegida y corta si se ha acabado el tiempo
+C 0x8674 el teclado
+C 0x867C todavia no hay ninguna
+C 0x867D a letras
+C 0x8685 los dos marcos
+C 0x868B cortar?
+C 0x8698 el tablero de antes de pensar
+C 0x86A0 los reyes
+C 0x86A6 el numero de jugada
+C 0x86A9 y vuelve directamente a quien pidio la jugada
+L 0x86AB teclas_pensando  Mientras piensa: SELECT ensena el registro y ESC la obliga a mover
+C 0x86B3 en la demostracion
+C 0x86BE el reloj de blancas
+C 0x86C4 y el de negras
+L 0x86C7 teclas_pensando_mira  Las dos teclas
+C 0x86CA SELECT
+C 0x86CC cambia entre tablero y registro
+C 0x86D2 ESC
+C 0x86D6 como si se hubiera acabado el tiempo
+L 0x86E2 teclas_pensando_fin  Devuelve los registros
+L 0x86E7 teclas_pensando_demo  En la demostracion, cualquier boton la corta
+L 0x86F3 sube  Deshace la jugada del nivel de arriba y vuelve a el
+C 0x86F8 cambia de bando
+C 0x8701 la jugada vuelve atras
+L 0x8702 sube_listas  Recupera su lista y su sitio
+C 0x870C una profundidad menos
+C 0x8714 la memoria de esa lista, libre
+C 0x8723 la deshace
+B 0x8727 Las aperturas: solo la primera jugada
+L 0x8727 apertura  En la jugada 1, una de las cuatro apuntadas; y no vuelve a la busqueda
+C 0x872D se salta la busqueda
+C 0x8733 la lista
+C 0x873C que bando lleva
+C 0x8742 blancas: a cara o cruz
+C 0x8746 e2-e4
+C 0x8748 o d2-d4
+L 0x874D apertura_negras  Las negras contestan segun la primera de las blancas
+C 0x8757 de donde salio
+C 0x875A b1: caballo
+C 0x875E g1: el otro
+C 0x8762 d2
+C 0x8764 d7-d5
+C 0x8766 a2, b2 y c2: e7-e5
+C 0x8768 e2: e7-e5
+L 0x876C apertura_d5  Caballos, d2, f2, g2 y h2: d7-d5
+L 0x876F apertura_ya  La deja elegida
+L 0x877A unica  Si solo hay una jugada legal, la hace sin pensar
+C 0x8783 cuantas se han valorado
+C 0x878C fuera de la busqueda
+L 0x878E cuenta_legales  Cuenta las valoradas en el primer nivel y guarda la ultima
+L 0x87A3 quedan_plazas  Z si ya se han mirado las que tocaban en esta profundidad y esta no es comida
+C 0x87AA un jaque?
+C 0x87AE no gasta plaza
+L 0x87AF quedan_plazas_mira  Cuantas quedan
+C 0x87B4 quedan
+C 0x87B5 no: solo las que comen
+C 0x87BC y por debajo se mirara menos
+L 0x87C0 nota_rapida  Para la ultima profundidad: lo comido menos quien come, o la casilla de destino
+C 0x87C7 corona?
+C 0x87CB come?
+C 0x87D6 lo que vale lo comido
+C 0x87EF y quien come
+L 0x87F5 nota_rapida_pon  La guarda
+L 0x87FC nota_rapida_corona  71h: coronar
+L 0x8800 nota_rapida_quieta  Sin comer: 0F0h menos el valor de la casilla
+L 0x8816 cuantas_mirar  Cuantas jugadas se miran en esta profundidad: 5 como poco
+C 0x881A 5 si ya solo entraban comidas
+C 0x8821 primera pasada?
+C 0x8823 8
+C 0x8827 en las demas, 45
+L 0x8829 cuantas_menos  Menos cuanto mas destaca la primera
+C 0x882E su ventaja, entre 4
+L 0x883E cuantas_pon  Guarda el numero
+L 0x8847 jaque_directo  Una contraria sin nada en medio: da jaque desde ahi?
+C 0x884B dama: si
+L 0x8855 jaque_rey  El otro rey, pegado
+L 0x885F jaque_diagonal  Por la diagonal, alfil o peon
+C 0x8865 alfil
+C 0x886A pegado
+C 0x886F un peon
+C 0x8876 negro?
+L 0x8882 jaque_peon_blanco  El peon blanco, desde abajo
+L 0x888A jaque_recta  Por la recta, la torre
+L 0x8890 jaque_si  Da jaque
+L 0x8896 jaque_caballo  Los saltos: solo un caballo
+C 0x8899 contraria?
+C 0x88A1 caballo?
+L 0x88AC jaque_a_quien  A que rey
+C 0x88B2 el primero de la lista es el blanco
+L 0x88B8 jaque_propio  Si es al de quien ha movido, la jugada es ilegal y no se mira mas
+C 0x88BF 1: ilegal
+C 0x88C2 fuera de 83E6
+L 0x88C4 jaque_contrario  2: da jaque
+B 0x88CA Las piezas en el aire: quien ataca a que y con que
+L 0x88CA apunta_ataque  Apunta en la tabla de D8C6 que la pieza C5E0 ataca o defiende la de C604
+C 0x88CA dos bytes por casilla
+C 0x88E0 bit 6 si es defensa
+C 0x88E9 bit 7 si es del contrario de quien ha movido
+C 0x88F2 defensa: uno menos
+C 0x88F3 y queda la marca
+L 0x88F6 apunta_atacante  Ataque: uno mas, y el atacante mas barato
+C 0x88FE el primero
+L 0x8900 apunta_atacante_menor  Mas barato que el que habia?
+L 0x8907 mira_colgadas  Recorre las casillas y busca piezas que se pueden comer con ganancia
+C 0x8907 desde a1
+L 0x8916 mira_colgada  Una casilla
+C 0x8918 nadie la ataca
+C 0x8922 lo que vale el atacante mas barato
+C 0x8934 y la pieza
+C 0x893C defendida?
+C 0x893E no: se pierde entera
+C 0x8947 mas defensores: se pierde la diferencia
+C 0x8950 mas atacantes: la diferencia y dos puntos
+L 0x8954 mira_colgada_igual  Lo comido menos quien come
+L 0x895B mira_colgada_pierde  Hay ganancia?
+C 0x895F no
+C 0x8963 de quien es?
+C 0x896A del contrario: una mas a favor
+C 0x896E la mayor?
+L 0x8973 mira_colgada_segunda  La que era mayor, segunda
+L 0x897A mira_colgada_ya  La siguiente
+L 0x897C mira_colgada_propia  Es de quien ha movido
+C 0x897F una mas en contra
+C 0x8983 la mayor?
+L 0x8987 mira_colgada_movida  Es la pieza que acaba de mover?
+L 0x8999 mira_colgada_otra  Hasta h8
+L 0x89B2 suma_rey  Suma la tabla DE a las casillas de alrededor del rey (HL), en la tabla BC
+C 0x89B6 en los finales, no
+C 0x89B8 una fila y una columna antes
+C 0x89BE 23 casillas
+L 0x89C0 suma_rey_casilla  Una casilla
+L 0x89C6 suma_rey_sig  La siguiente
+L 0x89CB cuenta_material  Suma o resta del balance lo comido (y 16 si corona)
+C 0x89CE no come
+C 0x89D7 lo que vale
+L 0x89DA cuenta_material_pon  B = 1 al hacerla, 0 al deshacerla
+C 0x89DD mas la coronacion
+L 0x89E4 cuenta_material_bando  Blancas, mas; negras, menos
+L 0x89EB cuenta_material_ya  Al balance
+L 0x89F1 mejor_delante  Pone delante la jugada que gano en la pasada anterior
+C 0x89FC origen
+C 0x89FE destino
+L 0x8A05 mejor_delante_busca  La busca en la lista. Si ya es la primera, el cambio de enlaces la deja FUERA de la lista: esa jugada no se mira en esta pasada
+C 0x8A10 no esta
+C 0x8A25 la saca de su sitio y la cuelga la primera
+L 0x8A3A pasada_nueva  Una jugada mas de profundidad y a empezar por arriba
+C 0x8A3A las notas, a cero
+L 0x8A43 pasada_limpia  Las catorce
+C 0x8A4A primer tiempo agotado: se queda con lo que tiene
+C 0x8A51 tope: diez
+C 0x8A5C la respuesta esperada, la primera en probarse
+C 0x8A63 memoria vacia
+C 0x8A73 las jugadas otra vez
+C 0x8A76 ordenadas
+C 0x8A79 cuantas mirar
+C 0x8A7C la mejor de antes, delante
+B 0x8A88 El generador de jugadas, el mismo que b00:5323, mas el balance de material
+L 0x8A88 genera  Apunta todas las jugadas del bando C5DE
+C 0x8A88 esta en jaque?
+C 0x8A97 donde empieza la lista
+C 0x8AA1 a1
+L 0x8AA3 genera_mira  Una casilla
+C 0x8AAE vacia
+C 0x8AB0 borde
+C 0x8ABA del bando que mueve?
+C 0x8ABD sus jugadas
+L 0x8AC0 genera_otra  Hasta h8
+L 0x8ACA hace  Hace la jugada C61A y lleva la cuenta del material
+L 0x8AD3 hace_parte  Mueve una pieza
+C 0x8AD4 origen
+C 0x8AD9 destino
+C 0x8ADD las marcas
+C 0x8AE2 la pieza
+C 0x8AE5 corona?
+C 0x8AEC rey?
+L 0x8AF0 hace_mueve  Al destino, y el origen vacio
+C 0x8AF4 ya se ha movido
+C 0x8AFD jugada doble?
+C 0x8B01 suma lo comido
+L 0x8B07 hace_corona  Peon a dama: 16 puntos, 18 menos 2
+L 0x8B13 hace_rey  Apunta donde queda el rey
+L 0x8B18 hace_rey_pon  Su casilla
+L 0x8B1F hace_rey_mira  Con enroque, la marca
+C 0x8B26 ha enrocado
+L 0x8B2B hace_doble  La torre, o el peon comido al paso. Al volver no suma nada
+L 0x8B35 deshace  Deshace la jugada C61A
+L 0x8B3E deshace_parte  Devuelve una pieza
+C 0x8B3F origen
+C 0x8B44 destino
+C 0x8B48 las marcas
+C 0x8B50 corono?
+L 0x8B5B deshace_mira  Era su primera jugada?
+L 0x8B5F deshace_mueve  La pieza a su sitio y lo comido al suyo
+C 0x8B70 resta lo comido
+L 0x8B76 deshace_corona  Vuelve a ser peon
+L 0x8B82 deshace_sin_mover  Sin marca de movida
+L 0x8B87 deshace_rey  La casilla de antes
+L 0x8B8C deshace_rey_pon  Lista
+L 0x8B93 deshace_rey_mira  Sin la marca de enroque
+L 0x8B9F deshace_doble  La otra mitad
+L 0x8BA9 rey_atacado  A = 1 si el rey del bando C5DE esta en jaque
+L 0x8BB3 rey_atacado_ya  Mira su casilla
+L 0x8BCA casilla_atacada  Como b00:5424: A = 1 si una contraria ataca la casilla C606
+C 0x8BCC 16 direcciones
+L 0x8BD5 casilla_direccion  Una direccion
+L 0x8BE0 casilla_paso  Un paso
+C 0x8BE4 contraria
+C 0x8BE8 propia
+L 0x8BF4 casilla_otra  La siguiente
+L 0x8BF9 casilla_fin  Vuelve
+L 0x8BFB casilla_contraria  Contraria
+L 0x8C04 casilla_propia  Propia
+L 0x8C0A casilla_quien  Llega por ahi esa pieza?
+C 0x8C14 dama
+L 0x8C1C casilla_rey  El rey, pegado
+L 0x8C28 casilla_diagonal  Alfil o peon
+C 0x8C2E alfil
+C 0x8C39 peon
+C 0x8C3F negro?
+L 0x8C4A casilla_peon_blanco  El blanco, desde abajo
+L 0x8C51 casilla_recta  Torre
+L 0x8C58 casilla_caballo  Caballo
+L 0x8C5D casilla_llega  Llega: era contraria?
+L 0x8C66 casilla_detras  Propia: mira detras, sin efecto
+L 0x8C76 busca_al_paso  Como b00:5573: la captura al paso
+L 0x8C82 busca_al_paso_mira  Solo desde la quinta fila de cada bando
+C 0x8C88 la jugada anterior
+C 0x8C8C primera vez que se movia?
+C 0x8CA3 un peon?
+L 0x8CB2 busca_al_paso_apunta  Dos mitades: el que come y el comido
+C 0x8CB2 justo detras del destino?
+L 0x8CDB corta_enlace  La segunda mitad no es otra jugada
+L 0x8CEB jugadas_pieza  Las jugadas de una pieza
+C 0x8CEE peon negro?
+L 0x8CF3 jugadas_pieza_tipo  Sus direcciones
+C 0x8CFC cuantas
+C 0x8CFF donde empiezan
+L 0x8D09 jugadas_pieza_dir  Una direccion
+L 0x8D12 jugadas_pieza_paso  Un paso
+C 0x8D15 propia o borde
+C 0x8D1E peon?
+C 0x8D22 la apunta
+C 0x8D26 ha comido
+C 0x8D2B rey
+C 0x8D2F caballo
+L 0x8D33 jugadas_pieza_otra  La siguiente; al final, los enroques
+L 0x8D40 jugadas_del_peon  Los peones
+C 0x8D4D octava
+C 0x8D51 primera
+L 0x8D55 jugadas_del_peon_corona  Corona
+L 0x8D5A jugadas_del_peon_dos  Dos pasos si no se ha movido
+L 0x8D6A jugadas_del_peon_salto  El segundo
+L 0x8D6D jugadas_del_peon_pon  La apunta
+L 0x8D73 jugadas_del_peon_come  Comer
+L 0x8D81 jugadas_del_peon_come_cor  Comer y coronar
+L 0x8D88 jugadas_del_peon_paso  Al paso
+L 0x8D8E busca_enroques  Los dos enroques
+C 0x8D91 el rey se ha movido
+C 0x8D94 en jaque
+C 0x8D99 el corto
+L 0x8D9C busca_enroque  Uno de ellos
+C 0x8DAD una torre sin mover?
+L 0x8DB4 busca_enroque_camino  Vacias y sin atacar
+C 0x8DC1 b1 y b8 no importan
+C 0x8DC9 atacada?
+L 0x8DD2 busca_enroque_pon  Hasta el rey; y la apunta en dos mitades
+C 0x8DE4 jugada doble
+C 0x8DE6 el rey
+C 0x8DF6 la torre
+L 0x8E02 busca_enroque_otro  Y el largo
+L 0x8E0C anota_jugada  Anade una jugada: enlace, origen, destino, marcas y nota
+C 0x8E0C el sitio libre
+C 0x8E10 tope: 681 jugadas
+C 0x8E16 no cabe
+C 0x8E2C su primera vez
+L 0x8E2E anota_jugada_datos  Los seis bytes
+L 0x8E4B anota_jugada_llena  Sin sitio
+B 0x8E52 La voz: 4.096 muestras de cuatro bits, tocadas con el volumen del canal A
+L 0x8E52 voz_mate  Dice lo que dice al dar mate
+C 0x8E52 sin interrupciones del juego
+C 0x8E57 mezclador cerrado: el canal A queda alto y su volumen hace de altavoz
+C 0x8E5C los tres volumenes a cero
+C 0x8E6D las muestras
+C 0x8E70 2.048 bytes, dos muestras cada uno
+L 0x8E73 voz_mate_byte  Dos muestras
+C 0x8E74 estan al reves
+C 0x8E76 primero el nibble bajo
+C 0x8E79 volumen del canal A
+L 0x8E80 voz_mate_espera  52 vueltas
+C 0x8E88 y luego el alto
+L 0x8E92 voz_mate_espera_2  52 vueltas
+C 0x8E9C vuelve el gancho
+C 0x8EA5 y el reloj del juego
+D 0x8EAD 0x96AD voz_muestras  2.048 bytes: dos muestras de cuatro bits en cada uno, con los bits invertidos
+F 0x8EAD 32
+D 0x96AD 0x9700 voz_cola  83 bytes mas de la misma grabacion, que no llegan a sonar
+F 0x96AD 32
+D 0x9700 0xC000 relleno_b01  0FFh hasta el final del banco
